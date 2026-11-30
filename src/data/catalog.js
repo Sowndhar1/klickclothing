@@ -18,7 +18,6 @@ import womenOliveVneckTee from '../assets/img/women/women-olive-vneck-tee.png';
 import womenSageMmTee from '../assets/img/women/women-sage-mm-tee.png';
 import womenSlateMmTee from '../assets/img/women/women-slate-mm-tee.png';
 import womenUltraflexTee from '../assets/img/women/women-ultraflex-tee.png';
-import womenNirvanaYellowTee from '../assets/img/women/women-nirvana-yellow-tee.png';
 import kidsCharcoalSnowTee from '../assets/img/kids/kids-charcoal-snow-tee.png';
 import kidsTribalIndigoTee from '../assets/img/kids/kids-tribal-indigo-tee.png';
 import kidsBoysAcidTee from '../assets/img/kids/kids-boys-acid-tee.png';
@@ -47,7 +46,6 @@ export const IMG_ASSETS = {
   womenSageMmTee,
   womenSlateMmTee,
   womenUltraflexTee,
-  womenNirvanaYellowTee,
   kidsCharcoalSnowTee,
   kidsTribalIndigoTee,
   kidsBoysAcidTee,
@@ -74,17 +72,17 @@ export const KLICK_CATALOG = {
       ],
     },
     {
-      key: 'wNirvana02',
-      name: 'Women’s Acid Graphic',
-      description: 'Relaxed mineral-washed drop shoulder paired with crisp white denim.',
-      model640: womenNirvanaYellowTee,
-      model1080: womenNirvanaYellowTee,
-      products: ['women-nirvana-yellow-tee', 'women-marble-tee', 'women-charcoal-tee'],
+      key: 'wMarble02',
+      name: 'Women’s Mineral Marble Look',
+      description: 'Soft mineral-washed drop shoulder paired for clean everyday street drape.',
+      model640: womenMarbleTee,
+      model1080: womenMarbleTee,
+      products: ['women-marble-tee', 'women-charcoal-tee', 'women-taupe-pocket-tee'],
       tags: ['New', null, null],
       pins: [
-        { name: 'Women’s Nirvana Acid Graphic Tee', x: 50, y: 44 },
-        { name: 'Women’s Mineral Marble Oversized Tee', x: 24, y: 55 },
-        { name: 'Women’s Charcoal Acid Oversized Tee', x: 64, y: 70 },
+        { name: 'Women’s Mineral Marble Oversized Tee', x: 50, y: 44 },
+        { name: 'Women’s Charcoal Acid Oversized Tee', x: 24, y: 55 },
+        { name: 'Women’s Taupe Pocket Relax Tee', x: 64, y: 70 },
       ],
     },
     {
@@ -419,28 +417,6 @@ export const KLICK_CATALOG = {
         { id: 91005, a: true, o: ['XXL'] },
       ],
       url: 'https://klickclothing.com/products/custom-print-acid-wash-blank',
-    },
-    {
-      id: 'women-nirvana-yellow-tee',
-      name: 'Women’s Nirvana Acid Graphic Tee',
-      category: 'women',
-      tag: 'New',
-      type: 'Klikclothing',
-      legend: 'Size',
-      price: 1049,
-      image: womenNirvanaYellowTee,
-      width: 400,
-      height: 540,
-      sheetH: 216,
-      sizes: ['XS', 'S', 'M', 'L', 'XL'],
-      variants: [
-        { id: 92101, a: true, o: ['XS'] },
-        { id: 92102, a: true, o: ['S'] },
-        { id: 92103, a: true, o: ['M'] },
-        { id: 92104, a: true, o: ['L'] },
-        { id: 92105, a: true, o: ['XL'] },
-      ],
-      url: 'https://klickclothing.com/products/womens-nirvana-acid-graphic-tee',
     },
     {
       id: 'women-cocoa-coord-tee',

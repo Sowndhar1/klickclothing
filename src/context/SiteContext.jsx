@@ -4,8 +4,8 @@ import { INR } from '../data/catalog';
 
 const DB_NAME = 'klickclothing_cms_v1';
 const STORE_NAME = 'site';
-const CONFIG_KEY = 'active_config_v8';
-const LEGACY_LS_KEY = 'klikclothing-cms-fallback-v8';
+const CONFIG_KEY = 'active_config_v9';
+const LEGACY_LS_KEY = 'klikclothing-cms-fallback-v9';
 
 function mergeWithDefaults(saved) {
   if (!saved || typeof saved !== 'object') return structuredClone(DEFAULT_SITE_CONFIG);
