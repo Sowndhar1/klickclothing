@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { KLICK_CATALOG, USD } from '../data/catalog';
+import { INR } from '../data/catalog';
+import { useSite } from './SiteContext';
 
 const BAG_KEY = 'klickclothing-styling-bag-v1';
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -48,6 +49,21 @@ function loadEntries() {
         entry.quantity <= 20
       ) {
         out.push({ id: entry.id, quantity: entry.quantity });
+      } else if (
+        entry &&
+        typeof entry.id === 'string' &&
+        entry.id.startsWith('custom-') &&
+        entry.custom &&
+        typeof entry.custom.name === 'string' &&
+        typeof entry.custom.price === 'number' &&
+        Number.isFinite(entry.quantity) &&
+        entry.quantity >= 1
+      ) {
+        out.push({
+          id: entry.id,
+          quantity: clamp(Math.round(entry.quantity), 1, 5000),
+          custom: entry.custom,
+        });
       }
       if (out.length >= 50) break;
     }
@@ -68,7 +84,8 @@ function saveEntries(entries) {
 const BagContext = createContext(null);
 
 export function BagProvider({ children }) {
-  const variantMap = useMemo(() => validateCatalog(KLICK_CATALOG), []);
+  const { site } = useSite();
+  const variantMap = useMemo(() => validateCatalog(site.catalog), [site.catalog]);
   const [entries, setEntries] = useState(loadEntries);
   const [isOpen, setIsOpen] = useState(false);
   const [toast, setToast] = useState({ message: '', visible: false });
@@ -126,6 +143,31 @@ export function BagProvider({ children }) {
     [variantMap, showToast]
   );
 
+  const addCustomPiece = useCallback(
+    ({ name, sizeLabel, price, qty, image }) => {
+      const id = `custom-${Date.now().toString(36)}`;
+      const safeQty = clamp(Number(qty) || 1, 1, 5000);
+      setEntries((prev) => {
+        const next = [
+          ...prev,
+          {
+            id,
+            quantity: safeQty,
+            custom: {
+              name: String(name || 'Custom Studio Tee'),
+              sizeLabel: String(sizeLabel || 'L'),
+              price: Math.max(0, Number(price) || 899),
+              image: String(image || ''),
+            },
+          },
+        ].slice(0, 50);
+        saveEntries(next);
+        return next;
+      });
+    },
+    []
+  );
+
   const remove = useCallback((id) => {
     setEntries((prev) => {
       const next = prev.filter((e) => e.id !== id);
@@ -138,12 +180,27 @@ export function BagProvider({ children }) {
     const rows = [];
     let subtotal = 0;
     for (const entry of entries) {
+      if (entry.custom) {
+        subtotal += entry.custom.price * entry.quantity;
+        rows.push({
+          id: entry.id,
+          quantity: entry.quantity,
+          item: {
+            name: entry.custom.name,
+            price: entry.custom.price,
+            image: entry.custom.image,
+          },
+          variant: { o: [entry.custom.sizeLabel] },
+          href: `${window.location.origin}/custom`,
+        });
+        continue;
+      }
       const found = variantMap.get(entry.id);
       if (!found) continue;
       const { item, variant } = found;
-      const parsedUrl = new URL(item.url);
-      if (parsedUrl.hostname !== 'klickclothing.com') {
-        throw new Error('The product list is unavailable.');
+      const parsedUrl = new URL(item.url || 'https://klickclothing.com', window.location.origin);
+      if (parsedUrl.protocol !== 'https:' && parsedUrl.protocol !== 'http:') {
+        continue;
       }
       subtotal += item.price * entry.quantity;
       rows.push({
@@ -165,7 +222,7 @@ export function BagProvider({ children }) {
   const exportShortlist = useCallback(() => {
     if (resolvedRows.rows.length === 0) return;
     const parts = [
-      'KLICKCLOTHING — STYLING SHORTLIST',
+      `${(site.brand.wordmark || 'KLIKCLOTHING').toUpperCase()} — STYLING SHORTLIST`,
       'Reference prices; no order or payment has been placed.',
       '',
     ];
@@ -179,12 +236,12 @@ export function BagProvider({ children }) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'klickclothing-outfit-shortlist.txt';
+    a.download = 'klikclothing-outfit-shortlist.txt';
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }, [resolvedRows]);
+  }, [resolvedRows, site.brand.wordmark]);
 
   const value = {
     entries,
@@ -195,11 +252,12 @@ export function BagProvider({ children }) {
     openBag: () => setIsOpen(true),
     closeBag: () => setIsOpen(false),
     add,
+    addCustomPiece,
     remove,
     exportShortlist,
     showToast,
     toast,
-    USD,
+    INR,
   };
 
   return <BagContext.Provider value={value}>{children}</BagContext.Provider>;

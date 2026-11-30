@@ -3,8 +3,12 @@ import { createContext, useCallback, useContext, useEffect, useState } from 'rea
 const RouterContext = createContext(null);
 
 function normalizeRoute(pathname) {
-  if (pathname === '/runway' || pathname === '/runway.html') return '/runway';
+  if (pathname === '/looks' || pathname === '/looks.html' || pathname === '/runway' || pathname === '/runway.html') {
+    return '/looks';
+  }
+  if (pathname === '/custom' || pathname === '/custom.html') return '/custom';
   if (pathname === '/about' || pathname === '/about.html') return '/about';
+  if (pathname === '/admin' || pathname === '/admin.html') return '/admin';
   return '/';
 }
 

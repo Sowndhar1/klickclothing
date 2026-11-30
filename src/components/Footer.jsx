@@ -1,62 +1,84 @@
 import { useBag } from '../context/BagContext';
+import { useSite } from '../context/SiteContext';
 import { Link } from '../context/RouterContext';
 
 export default function Footer() {
   const { totalCount, openBag } = useBag();
+  const { site } = useSite();
+
+  const looks = site.catalog.looks;
+  const featuredEdits = [0, 1, 2, Math.max(0, looks.length - 1)]
+    .filter((idx, i, arr) => looks[idx] && arr.indexOf(idx) === i);
 
   return (
     <footer className="site-footer">
       <div className="site-footer__grid">
         <div className="site-footer__brand">
           <Link to="/" className="site-footer__logo">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M4 3h4v8.2L15.8 3H21l-8.4 8.7L21 21h-5.3L8 12.6V21H4V3z" />
-            </svg>
-            <span>klickclothing</span>
+            <img
+              className="brand-mark"
+              src={site.brand.logo}
+              alt=""
+              width={52}
+              height={24}
+              draggable={false}
+            />
+            <span>{site.brand.wordmark}</span>
           </Link>
-          <p className="site-footer__copy">
-            Architectural streetwear and modular seasonal silhouettes. Styled head to toe with zero visual noise.
-          </p>
+          <p className="site-footer__copy">{site.brand.footerCopy}</p>
         </div>
 
         <div className="site-footer__col">
           <h3>Explore</h3>
           <ul>
-            <li><Link to="/">Home</Link></li>
-            <li><Link to="/runway">Try the Look · Runway</Link></li>
-            <li><Link to="/#collection">Collection</Link></li>
-            <li><Link to="/about">About Us</Link></li>
+            <li><Link to="/">{site.nav.homeLabel}</Link></li>
+            <li><Link to="/looks">Try the Look · {site.nav.runwayLabel}</Link></li>
+            <li><Link to="/custom">Custom T-Shirt Studio</Link></li>
+            <li><Link to="/#collection">{site.nav.collectionLabel}</Link></li>
+            <li><Link to="/about">{site.nav.aboutLabel}</Link></li>
+            <li><Link to="/admin">{site.nav.adminLabel} Studio</Link></li>
           </ul>
         </div>
 
         <div className="site-footer__col">
           <h3>Seasonal Edits</h3>
           <ul>
-            <li><Link to="/runway?look=1">01 · The City Edit</Link></li>
-            <li><Link to="/runway?look=2">02 · Fresh Fit</Link></li>
-            <li><Link to="/runway?look=3">03 · Seasonal Layering</Link></li>
-            <li><Link to="/runway?look=6">06 · Every Season</Link></li>
+            {featuredEdits.map((idx) => {
+              const l = looks[idx];
+              return (
+                <li key={l.key}>
+                  <Link to={`/looks?look=${idx + 1}`}>
+                    {String(idx + 1).padStart(2, '0')} · {l.name}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </div>
 
         <div className="site-footer__col">
-          <h3>Shortlist</h3>
+          <h3>Contact &amp; Shortlist</h3>
           <ul>
+            {(site.brand.phones || []).map((phone) => (
+              <li key={phone}>
+                <a href={`tel:${phone.replace(/[^+\d]/g, '')}`}>{phone}</a>
+              </li>
+            ))}
+            <li>
+              <Link to="/about#find-us">{site.brand.shortAddress}</Link>
+            </li>
             <li>
               <button type="button" onClick={openBag}>
                 Open Styling Bag (<span data-cart-count>{totalCount}</span>)
               </button>
-            </li>
-            <li>
-              <Link to="/about#materials">Fabric &amp; Craft Specs</Link>
             </li>
           </ul>
         </div>
       </div>
 
       <div className="site-footer__bottom">
-        <span>© 2026 klickclothing. All rights reserved.</span>
-        <span>Local shortlist preview · No live checkout</span>
+        <span>{site.brand.copyright}</span>
+        <span>{site.brand.footerNote}</span>
       </div>
     </footer>
   );

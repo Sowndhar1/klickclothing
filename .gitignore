@@ -5,3 +5,5 @@ dist
 *.local
 vercel-recovery-codes-*.txt
 *recovery-codes*
+Recovery code.txt
+*recovery*code*

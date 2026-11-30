@@ -10,7 +10,7 @@ export default function BagDialog() {
     remove,
     exportShortlist,
     toast,
-    USD,
+    INR,
   } = useBag();
 
   const dialogRef = useRef(null);
@@ -53,7 +53,7 @@ export default function BagDialog() {
           </button>
         </div>
         <p className="bag-note">
-          A local klickclothing outfit shortlist. No payment or order is collected here.
+          A local Klikclothing outfit shortlist. No payment or order is collected here.
         </p>
 
         <div id="bag-items">
@@ -68,10 +68,10 @@ export default function BagDialog() {
                 <div>
                   <h3>{item.name}</h3>
                   <p>
-                    Size {variant.o[0] || ''} · Quantity {quantity} · {USD.format(item.price)}
+                    Size {variant.o[0] || ''} · Quantity {quantity} · {INR.format(item.price)}
                   </p>
                   <a href={href} target="_blank" rel="noopener noreferrer">
-                    View on klickclothing ↗
+                    View on Klikclothing ↗
                   </a>
                 </div>
                 <button
@@ -88,7 +88,7 @@ export default function BagDialog() {
         </div>
 
         <p id="bag-total">
-          {resolvedRows.length > 0 ? `Reference subtotal ${USD.format(subtotal)}` : ''}
+          {resolvedRows.length > 0 ? `Reference subtotal ${INR.format(subtotal)}` : ''}
         </p>
 
         <button

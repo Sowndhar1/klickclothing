@@ -1,24 +1,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ITEMS_BY_ID, KLICK_CATALOG, USD } from '../data/catalog';
+import { INR } from '../data/catalog';
 import { useBag } from '../context/BagContext';
+import { useSite } from '../context/SiteContext';
 import { useRouter } from '../context/RouterContext';
 import '../styles/runway.css';
+
+if (typeof window !== 'undefined' && window.customElements && !window.customElements.get('runway-section')) {
+  window.customElements.define('runway-section', class extends HTMLElement {});
+}
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const K = 95;
 const C = 2 * Math.sqrt(K);
 const SECTION_SUFFIX = 'template--28035983671601__the_runway_wdM8BG';
 
-const SECTION_TOKENS = {
-  '--rw-c-stage': '#ffffff',
-  '--rw-c-panel': '#ffffff',
-  '--rw-c-text': '#151413',
-  '--rw-c-muted': '#66625c',
-  '--rw-c-accent': '#0e0e0e',
-  '--rw-c-on-accent': '#ffffff',
-  '--rw-c-line': '#c8c8c8',
-  '--rw-card': '#DFDFDF',
+const BASE_SECTION_TOKENS = {
   '--rw-hf': 'var(--font-heading--family, inherit)',
   '--rw-hw': '400',
   '--rw-h-d': '46px',
@@ -52,34 +49,66 @@ const SECTION_TOKENS = {
   '--rw-panel-pad-d': '32px',
   '--rw-radius': '0px',
   '--rw-max': 'none',
-  '--rw-speed': '5s',
   '--rw-ax': '40%',
   '--rw-btn-radius': '0px',
   '--rw-pill-radius': '30px',
   '--rw-add-radius': '20px',
 };
 
-function decodeImgElement(img, onReady) {
-  if (!img || img.classList.contains('is-decoded')) return;
-  if (typeof img.decode === 'function') {
-    img.decode().then(onReady, () => {
-      if (img.complete && img.naturalWidth > 0) onReady();
-      else img.addEventListener('load', onReady, { once: true });
-    });
-  } else if (img.complete && img.naturalWidth > 0) {
+function makeBodies(N, n, initialIdx, reduced) {
+  return Array.from({ length: N }, (_, a) => {
+    const startOff = reduced ? 0 : 1.15;
+    const goal = (((a - initialIdx) % N) + N) % N;
+    return {
+      slot: a,
+      index: a % n,
+      w: 0,
+      x: goal + startOff,
+      v: 0,
+      g: goal + startOff,
+      from: 0,
+      lastGoal: goal,
+      trip: false,
+      lastBlur: '',
+      lastVis: '',
+      lastPtr: '',
+    };
+  });
+}
+
+function decodeImgElement(img, srcUrl, onReady) {
+  if (!img || !srcUrl) return;
+  if (img.dataset.decodedSrc === srcUrl) return;
+  if (img.complete && img.naturalWidth > 0) {
+    img.dataset.decodedSrc = srcUrl;
     onReady();
-  } else {
-    img.addEventListener('load', onReady, { once: true });
+    return;
+  }
+  if (typeof img.decode === 'function') {
+    img.decode().then(
+      () => {
+        img.dataset.decodedSrc = srcUrl;
+        onReady();
+      },
+      () => {
+        if (img.complete && img.naturalWidth > 0) {
+          img.dataset.decodedSrc = srcUrl;
+          onReady();
+        }
+      }
+    );
   }
 }
 
 export default function RunwayPage() {
   const { add } = useBag();
+  const { site, itemsById, getLookBundleTotals } = useSite();
   const { search } = useRouter();
 
-  const looks = KLICK_CATALOG.looks;
-  const n = looks.length; // 6
-  const N = n * Math.ceil(8 / n); // 12
+  const looks = site.catalog.looks;
+  const n = Math.max(1, looks.length);
+  const N = n * Math.max(1, Math.ceil(8 / n));
+  const speedMs = clamp(Number(site.runway.autoplaySpeedMs) || 5000, 1500, 20000);
 
   const reduced = useMemo(
     () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -96,6 +125,7 @@ export default function RunwayPage() {
   }, [search, n]);
 
   const [index, setIndexState] = useState(initialIdx);
+  const [targetSlot, setTargetSlot] = useState(initialIdx);
   const [prevIndex, setPrevIndex] = useState(null);
   const [still, setStillState] = useState(false);
   const [dragging, setDraggingState] = useState(false);
@@ -118,7 +148,8 @@ export default function RunwayPage() {
     const init = {};
     looks.forEach((look, li) => {
       look.products.forEach((pid, ci) => {
-        init[`${li}:${ci + 1}`] = ITEMS_BY_ID[pid].variants[0].id;
+        const vid = itemsById[pid]?.variants?.[0]?.id;
+        if (vid) init[`${li}:${ci + 1}`] = vid;
       });
     });
     return init;
@@ -131,6 +162,23 @@ export default function RunwayPage() {
   const [sheetOpenAnim, setSheetOpenAnim] = useState(false);
   const [panelMsgs, setPanelMsgs] = useState({});
   const [ctaLoadingMap, setCtaLoadingMap] = useState({});
+
+  // Keep selectedMap synced if admin edits looks/products/variants
+  useEffect(() => {
+    setSelectedMap((prev) => {
+      const next = { ...prev };
+      looks.forEach((look, li) => {
+        look.products.forEach((pid, ci) => {
+          const k = `${li}:${ci + 1}`;
+          const variants = itemsById[pid]?.variants || [];
+          if (variants.length > 0 && !variants.some((v) => v.id === next[k])) {
+            next[k] = variants[0].id;
+          }
+        });
+      });
+      return next;
+    });
+  }, [looks, itemsById]);
 
   // Refs for 60fps imperative DOM physics
   const sectionRef = useRef(null);
@@ -175,39 +223,27 @@ export default function RunwayPage() {
     suppressClickUntil: 0,
     wheelAcc: 0,
     wheelLockUntil: 0,
-    bodies: Array.from({ length: N }, (_, a) => {
-      const startOff = reduced ? 0 : 1.15;
-      const goal = (((a - initialIdx) % N) + N) % N;
-      return {
-        slot: a,
-        index: a % n,
-        w: 0,
-        x: goal + startOff,
-        v: 0,
-        g: goal + startOff,
-        from: 0,
-        lastGoal: goal,
-        trip: false,
-        lastBlur: '',
-        lastVis: '',
-        lastPtr: '',
-      };
-    }),
+    bodies: makeBodies(N, n, initialIdx, reduced),
   });
 
   useEffect(() => {
-    document.title = 'Try the Look — klickclothing Runway';
-  }, []);
+    document.title = `Try the Look — ${site.brand.wordmark} Looks`;
+  }, [site.brand.wordmark]);
 
   const markDecoded = useCallback((url) => {
     setDecodedMap((prev) => (prev[url] ? prev : { ...prev, [url]: true }));
   }, []);
 
-  // Feet detection via offscreen 48px canvas
+  // Feet detection via offscreen 48px canvas (supports both HTTPS CORS & data: uploads)
   useEffect(() => {
+    const nextFeet = {};
+    setFeetOffsets({});
     looks.forEach((look, i) => {
+      if (!look.model640) return;
       const img = new Image();
-      img.crossOrigin = 'anonymous';
+      if (!look.model640.startsWith('data:')) {
+        img.crossOrigin = 'anonymous';
+      }
       img.onload = () => {
         try {
           const w = 48;
@@ -229,6 +265,7 @@ export default function RunwayPage() {
             }
           }
           const foot = clamp((h - 1 - lastRow) / h, 0, 0.4).toFixed(4);
+          nextFeet[i] = foot;
           setFeetOffsets((prev) => ({ ...prev, [i]: foot }));
         } catch {
           // Tainted canvas silently keeps 0
@@ -293,6 +330,7 @@ export default function RunwayPage() {
 
       for (let a = 0; a < N; a++) {
         const b = st.bodies[a];
+        if (!b) continue;
         const phi = wrapAngle((a - st.cur) * step);
         const zDepth = R * (1 - Math.cos(phi));
         const persp = P / (P + zDepth);
@@ -317,6 +355,7 @@ export default function RunwayPage() {
 
       for (let a = 0; a < N; a++) {
         const b = st.bodies[a];
+        if (!b) continue;
         const goal = wrapN(a - st.target);
         let k = b.x;
         let e = -1;
@@ -359,6 +398,8 @@ export default function RunwayPage() {
     const st = physRef.current;
     if (st.still === val) return;
     st.still = val;
+    // Sync DOM class immediately in lockstep with renderAll() to prevent 1-frame vanish
+    sectionRef.current?.classList.toggle('rw--still', val);
     setStillState(val);
   }, []);
 
@@ -377,6 +418,10 @@ export default function RunwayPage() {
         if (reduced) {
           st.cur = st.target;
           st.vel = 0;
+        } else if (st.dragging) {
+          st.cur += (st.target - st.cur) * Math.min(1, dt * 24);
+          st.vel = 0;
+          settled = Math.abs(st.cur - st.target) <= 0.0005;
         } else {
           const h = dt / 3;
           for (let s = 0; s < 3; s++) {
@@ -394,6 +439,7 @@ export default function RunwayPage() {
       } else {
         for (let a = 0; a < N; a++) {
           const b = st.bodies[a];
+          if (!b) continue;
           const goal = wrapN(a - st.target);
           if (Math.abs(goal - b.lastGoal) > N / 2) {
             b.trip = true;
@@ -447,6 +493,22 @@ export default function RunwayPage() {
     st.rafId = requestAnimationFrame(step);
   }, [N, reduced, renderAll, setStill, wrapN]);
 
+  // Rebuild bodies safely if looks count N changes (e.g. edited in Admin)
+  useEffect(() => {
+    const st = physRef.current;
+    if (st.bodies.length !== N) {
+      const clampedIdx = Math.min(st.index, n - 1);
+      st.index = clampedIdx;
+      st.target = clampedIdx;
+      st.cur = clampedIdx;
+      st.vel = 0;
+      st.bodies = makeBodies(N, n, clampedIdx, reduced);
+      setIndexState(clampedIdx);
+      setTargetSlot(clampedIdx);
+      kick();
+    }
+  }, [N, n, reduced, kick]);
+
   const restartAutoRef = useRef(() => {});
 
   const closeZoom = useCallback(() => {
@@ -486,6 +548,7 @@ export default function RunwayPage() {
       st.index = i;
       setPrevIndex(oldIdx !== i ? oldIdx : null);
       setIndexState(i);
+      setTargetSlot(wrapN(Math.round(st.target)));
       kick();
 
       if (silent) return;
@@ -497,10 +560,10 @@ export default function RunwayPage() {
 
       if (!reduced) setSweepTick((t) => t + 1);
       setPanelEnterTick((t) => t + 1);
-      setLiveText(`Look ${i + 1}: ${looks[i].name}`);
+      setLiveText(`Look ${i + 1}: ${looks[i]?.name || ''}`);
       if (st.playing) restartAutoRef.current();
     },
-    [closeZoom, kick, looks, n, reduced]
+    [closeZoom, kick, looks, n, reduced, wrapN]
   );
 
   const moveTo = useCallback(
@@ -565,9 +628,9 @@ export default function RunwayPage() {
         } else if (st.playing) {
           restartAutoRef.current();
         }
-      }, 5000);
+      }, speedMs);
     };
-  }, [next]);
+  }, [next, speedMs]);
 
   const engage = useCallback(() => {
     const st = physRef.current;
@@ -675,17 +738,21 @@ export default function RunwayPage() {
 
     let ioReveal = null;
     if (!reduced) {
+      const revealSoon = () => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => setRevealed(true));
+        });
+      };
       ioReveal = new IntersectionObserver(
         (entries) => {
           if (!entries[0]?.isIntersecting) return;
           ioReveal.disconnect();
-          requestAnimationFrame(() => {
-            requestAnimationFrame(() => setRevealed(true));
-          });
+          revealSoon();
         },
-        { threshold: 0, rootMargin: '0px 0px -22% 0px' }
+        { threshold: 0 }
       );
       ioReveal.observe(section);
+      revealSoon();
     }
 
     const ro = new ResizeObserver(() => measure());
@@ -707,13 +774,14 @@ export default function RunwayPage() {
     };
     document.addEventListener('visibilitychange', onVisChange);
 
-    if (!reduced) {
+    if (!reduced && n > 1) {
       play(true);
     }
     kick();
 
     return () => {
       cancelAnimationFrame(st.rafId);
+      st.rafId = null;
       clearTimeout(st.autoTimer);
       clearTimeout(st.lbTimer);
       clearTimeout(resizeTimer);
@@ -723,7 +791,7 @@ export default function RunwayPage() {
       window.removeEventListener('resize', onResize);
       document.removeEventListener('visibilitychange', onVisChange);
     };
-  }, [kick, measure, play, reduced, renderAll]);
+  }, [kick, measure, n, play, reduced, renderAll]);
 
   // Custom cursor
   useEffect(() => {
@@ -782,18 +850,21 @@ export default function RunwayPage() {
     let dragState = null;
 
     const unit = () => {
-      if (st.mode === 'ring') return Math.max(st.isMobile ? 90 : 120, 0.3 * st.W);
-      return Math.max(st.isMobile ? 90 : 120, st.W * (st.isMobile ? 0.32 : 0.125) * 1.6);
+      if (st.mode === 'ring') return Math.max(st.isMobile ? 90 : 120, 0.22 * st.W);
+      return Math.max(st.isMobile ? 90 : 120, st.W * (st.isMobile ? 0.3 : 0.14) * 1.4);
     };
 
     const endDrag = (e, cancelled) => {
       if (!dragState || e.pointerId !== dragState.id) return;
       const ds = dragState;
       dragState = null;
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onCancel);
       if (st.dragging) {
         st.dragging = false;
         setDraggingState(false);
-        st.suppressClickUntil = performance.now() + 60;
+        st.suppressClickUntil = performance.now() + 180;
         try {
           if (stage.hasPointerCapture(ds.id)) stage.releasePointerCapture(ds.id);
         } catch {}
@@ -808,27 +879,16 @@ export default function RunwayPage() {
         if (cancelled) {
           moveTo(from);
         } else if (st.isMobile) {
-          if (Math.abs(dx) > 30 || Math.abs(vx) > 0.3) moveTo(from + sign * (dx > 0 ? 1 : -1));
+          if (Math.abs(dx) > 30 || Math.abs(vx) > 0.25) moveTo(from + sign * (dx > 0 ? 1 : -1));
           else moveTo(from);
         } else {
           let i = Math.round(st.target + (sign * vx * 160) / u);
-          if (i === from && Math.abs(vx) > 0.3) i = from + sign * (vx > 0 ? 1 : -1);
+          if (i === from && (Math.abs(dx) > 36 || Math.abs(vx) > 0.2)) {
+            i = from + sign * (dx > 0 ? 1 : -1);
+          }
           moveTo(clamp(i, from - 2, from + 2));
         }
       }
-    };
-
-    const onDown = (e) => {
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-      dragState = {
-        id: e.pointerId,
-        type: e.pointerType,
-        x0: e.clientX,
-        y0: e.clientY,
-        t: st.target,
-        abandoned: false,
-        samples: [{ x: e.clientX, time: performance.now() }],
-      };
     };
 
     const onMove = (e) => {
@@ -840,11 +900,12 @@ export default function RunwayPage() {
       const dx = e.clientX - dragState.x0;
       const dy = e.clientY - dragState.y0;
       if (!st.dragging) {
-        if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) {
+        if (dragState.type !== 'mouse' && Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) {
           dragState.abandoned = true;
           return;
         }
-        if (Math.abs(dx) > 8 && Math.abs(dx) > 1.2 * Math.abs(dy)) {
+        const threshold = dragState.type === 'mouse' ? 6 : 8;
+        if (Math.abs(dx) > threshold && (dragState.type === 'mouse' || Math.abs(dx) > 1.15 * Math.abs(dy))) {
           st.dragging = true;
           setDraggingState(true);
           setStill(false);
@@ -864,6 +925,23 @@ export default function RunwayPage() {
     const onUp = (e) => endDrag(e, false);
     const onCancel = (e) => endDrag(e, true);
 
+    const onDown = (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.target.closest('.rw__pin')) return;
+      dragState = {
+        id: e.pointerId,
+        type: e.pointerType,
+        x0: e.clientX,
+        y0: e.clientY,
+        t: st.target,
+        abandoned: false,
+        samples: [{ x: e.clientX, time: performance.now() }],
+      };
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onCancel);
+    };
+
     const onWheel = (e) => {
       if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
       e.preventDefault();
@@ -879,17 +957,14 @@ export default function RunwayPage() {
     };
 
     stage.addEventListener('pointerdown', onDown);
-    stage.addEventListener('pointermove', onMove);
-    stage.addEventListener('pointerup', onUp);
-    stage.addEventListener('pointercancel', onCancel);
     stage.addEventListener('wheel', onWheel, { passive: false });
 
     return () => {
       stage.removeEventListener('pointerdown', onDown);
-      stage.removeEventListener('pointermove', onMove);
-      stage.removeEventListener('pointerup', onUp);
-      stage.removeEventListener('pointercancel', onCancel);
       stage.removeEventListener('wheel', onWheel);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onCancel);
     };
   }, [kick, moveTo, next, prev, setStill]);
 
@@ -1002,10 +1077,12 @@ export default function RunwayPage() {
   };
 
   const addCardsForLook = (lookIdx, cardNums) => {
-    const items = cardNums.map((cn) => ({
-      id: Number(selectedMap[`${lookIdx}:${cn}`]),
-      quantity: 1,
-    }));
+    const items = cardNums
+      .map((cn) => ({
+        id: Number(selectedMap[`${lookIdx}:${cn}`]),
+        quantity: 1,
+      }))
+      .filter((it) => Number.isFinite(it.id) && it.id > 0);
 
     const loadingPatch = {};
     cardNums.forEach((cn) => (loadingPatch[`${lookIdx}:${cn}`] = true));
@@ -1049,19 +1126,20 @@ export default function RunwayPage() {
 
   const handleAddFullLook = (lookIdx) => {
     const look = looks[lookIdx];
-    const allAdded = look.products.every((_, ci) => addedMap[`${lookIdx}:${ci + 1}`]);
+    const validProds = (look?.products || []).filter((pid) => itemsById[pid]);
+    const allAdded = validProds.every((_, ci) => addedMap[`${lookIdx}:${ci + 1}`]);
     if (allAdded || ctaLoadingMap[lookIdx]) return;
     engage();
     setPanelMsgs((prevM) => ({ ...prevM, [lookIdx]: '' }));
 
     const ready = [];
     const pending = [];
-    look.products.forEach((pid, ci) => {
+    validProds.forEach((pid, ci) => {
       const cn = ci + 1;
       const k = `${lookIdx}:${cn}`;
       if (addedMap[k]) return;
       if (touchedMap[k] && selectedMap[k]) ready.push(cn);
-      else pending.push({ cn, title: ITEMS_BY_ID[pid].name, key: k });
+      else pending.push({ cn, title: itemsById[pid].name, key: k });
     });
 
     if (pending.length > 0) {
@@ -1082,20 +1160,21 @@ export default function RunwayPage() {
     }
   };
 
-  const rankForBody = (slot, curIdx) => {
+  const rankForBody = (slot, curSlot) => {
     if (physRef.current.mode === 'ring') {
-      let k = (((slot - curIdx) % N) + N) % N;
+      let k = (((slot - curSlot) % N) + N) % N;
       if (k > N / 2) k -= N;
       return k;
     }
-    return wrapN(slot - curIdx);
+    return wrapN(slot - curSlot);
   };
 
   const renderPickerContent = (lookIdx, ci, prodId, isSheet = false) => {
     const nCard = ci + 1;
     const key = `${lookIdx}:${nCard}`;
-    const item = ITEMS_BY_ID[prodId];
+    const item = itemsById[prodId];
     const look = looks[lookIdx];
+    if (!item || !look) return null;
     const pickerId = `Picker-${SECTION_SUFFIX}-look_${look.key}-${nCard}`;
     const radioName = `Opt-${SECTION_SUFFIX}-look_${look.key}-${nCard}-1${isSheet ? '-sheet' : ''}`;
 
@@ -1106,7 +1185,7 @@ export default function RunwayPage() {
             <img
               src={item.image}
               width={160}
-              height={item.sheetH}
+              height={item.sheetH || 200}
               loading="lazy"
               decoding="async"
               alt=""
@@ -1114,7 +1193,7 @@ export default function RunwayPage() {
           </div>
           <div className="rw__picker-meta">
             <span className="rw__picker-title">{item.name}</span>
-            <span className="rw__picker-price">{USD.format(item.price)}</span>
+            <span className="rw__picker-price">{INR.format(item.price)}</span>
           </div>
           <button
             className="rw__picker-close"
@@ -1133,6 +1212,7 @@ export default function RunwayPage() {
           <div className="rw__pills">
             {item.sizes.map((sz) => {
               const v = item.variants.find((x) => x.o[0] === sz);
+              if (!v) return null;
               return (
                 <label className="rw__pill" key={v.id}>
                   <input
@@ -1186,8 +1266,9 @@ export default function RunwayPage() {
     return out;
   }, [mobileSheetKey]);
 
-  const activeLookObj = looks[index];
-  const lbFoot = feetOffsets[index];
+  const safeIndex = Math.min(index, n - 1);
+  const activeLookObj = looks[safeIndex] || looks[0];
+  const lbFoot = feetOffsets[safeIndex];
 
   const sectionClasses = [
     'rw rw--add-icon rw--popup rw--list has-dividers has-border rw--js',
@@ -1220,11 +1301,12 @@ export default function RunwayPage() {
         data-mheight-vh="109"
         data-reflect="false"
         data-autoplay="true"
-        data-speed="5000"
+        data-speed={String(speedMs)}
         data-after-add="stay"
         style={{
-          ...SECTION_TOKENS,
-          '--rw-progress': ((index + 1) / n).toFixed(3),
+          ...BASE_SECTION_TOKENS,
+          '--rw-speed': `${(speedMs / 1000).toFixed(2)}s`,
+          '--rw-progress': ((safeIndex + 1) / n).toFixed(3),
         }}
         onClickCapture={(e) => {
           if (performance.now() < physRef.current.suppressClickUntil) {
@@ -1239,11 +1321,12 @@ export default function RunwayPage() {
             <div className="rw__left">
               <div className="rw__head">
                 <div className="rw__intro">
-                  <h2 className="rw__title">Try the Look.</h2>
-                  <p className="rw__sub">
-                    Six seasonal looks from klickclothing, styled head to toe. Tap a pin to see the piece.
-                  </p>
+                  <h2 className="rw__title">{site.runway.title}</h2>
+                  <p className="rw__sub">{site.runway.subtitle}</p>
                 </div>
+                <span className="rw__gesture-hint" aria-hidden="true">
+                  Drag · Arrow Keys · Tap Center Look
+                </span>
                 <span className="rw__sr" aria-live="polite" aria-atomic="true">
                   {liveText}
                 </span>
@@ -1251,12 +1334,18 @@ export default function RunwayPage() {
 
               <div
                 ref={stageRef}
-                className={`rw__stage${sweepTick > 0 ? ' is-sweep' : ''}`}
-                key={`stage-${sweepTick}`}
+                className="rw__stage"
                 tabIndex={0}
                 role="region"
                 aria-roledescription="carousel"
-                aria-label="Try the Look. — use arrow keys or swipe to change look"
+                aria-label="Try the Look. — use arrow keys or drag to change look"
+                onDragStart={(e) => e.preventDefault()}
+                onClickCapture={(e) => {
+                  if (performance.now() < physRef.current.suppressClickUntil) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  }
+                }}
                 onKeyDown={(e) => {
                   if (e.key === 'ArrowRight') {
                     e.preventDefault();
@@ -1272,8 +1361,9 @@ export default function RunwayPage() {
                   {Array.from({ length: N }, (_, slot) => {
                     const lookIdx = slot % n;
                     const l = looks[lookIdx];
+                    if (!l) return null;
                     const isClone = slot >= n;
-                    const k = rankForBody(slot, index);
+                    const k = rankForBody(slot, targetSlot);
                     const maxK = isMobile ? 3 : 2;
                     const accessible = k !== 0 && Math.abs(k) <= maxK;
                     return (
@@ -1292,7 +1382,7 @@ export default function RunwayPage() {
                           <div className="rw__art">
                             <img
                               src={l.model640}
-                              srcSet={`${l.model640} 640w, ${l.model1080} 1080w`}
+                              srcSet={l.model1080 && l.model1080 !== l.model640 ? `${l.model640} 640w, ${l.model1080} 1080w` : undefined}
                               sizes="(min-width: 1800px) 540px, (min-width: 750px) 420px, 320px"
                               loading={isClone ? 'lazy' : 'eager'}
                               decoding="async"
@@ -1302,7 +1392,8 @@ export default function RunwayPage() {
                               data-model-image
                               className={decodedMap[l.model640] ? 'is-decoded' : ''}
                               alt={l.name}
-                              ref={(img) => decodeImgElement(img, () => markDecoded(l.model640))}
+                              onLoad={() => markDecoded(l.model640)}
+                              ref={(img) => decodeImgElement(img, l.model640, () => markDecoded(l.model640))}
                             />
                             <button
                               className="rw__hit"
@@ -1312,7 +1403,7 @@ export default function RunwayPage() {
                               tabIndex={accessible ? 0 : -1}
                               onClick={() => {
                                 if (k === 0) openZoom();
-                                else if (Math.abs(k) < 6) moveTo(Math.round(physRef.current.target) + k);
+                                else if (Math.abs(k) < N) moveTo(Math.round(physRef.current.target) + k);
                               }}
                             />
                           </div>
@@ -1322,11 +1413,11 @@ export default function RunwayPage() {
                   })}
                 </div>
 
-                {/* 6 Hero Elements */}
+                {/* Hero Elements */}
                 <div className="rw__heroes" data-rw-heroes>
                   {looks.map((l, i) => {
-                    const isOn = i === index;
-                    const was = i === prevIndex && i !== index;
+                    const isOn = i === safeIndex;
+                    const was = i === prevIndex && i !== safeIndex;
                     return (
                       <div
                         key={l.key}
@@ -1346,7 +1437,7 @@ export default function RunwayPage() {
                             <div className="rw__art">
                               <img
                                 src={l.model640}
-                                srcSet={`${l.model640} 640w, ${l.model1080} 1080w`}
+                                srcSet={l.model1080 && l.model1080 !== l.model640 ? `${l.model640} 640w, ${l.model1080} 1080w` : undefined}
                                 sizes="(min-width: 1800px) 540px, (min-width: 750px) 420px, 320px"
                                 loading="eager"
                                 decoding="async"
@@ -1356,7 +1447,8 @@ export default function RunwayPage() {
                                 data-model-image
                                 className={decodedMap[l.model640] ? 'is-decoded' : ''}
                                 alt={l.name}
-                                ref={(img) => decodeImgElement(img, () => markDecoded(l.model640))}
+                                onLoad={() => markDecoded(l.model640)}
+                                ref={(img) => decodeImgElement(img, l.model640, () => markDecoded(l.model640))}
                               />
                               <button
                                 className="rw__zoom"
@@ -1367,7 +1459,7 @@ export default function RunwayPage() {
                                 onClick={openZoom}
                               />
                               <div className="rw__pins">
-                                {l.pins.map((pin, pIdx) => (
+                                {(l.pins || []).map((pin, pIdx) => (
                                   <button
                                     key={pIdx}
                                     className="rw__pin"
@@ -1389,7 +1481,11 @@ export default function RunwayPage() {
                   })}
                 </div>
 
-                <span className="rw__sweep" aria-hidden="true" />
+                <span
+                  key={`sweep-${sweepTick}`}
+                  className={`rw__sweep${sweepTick > 0 ? ' is-sweep' : ''}`}
+                  aria-hidden="true"
+                />
                 {fineHover && (
                   <span ref={cursorRef} className="rw__cursor" aria-hidden="true">
                     <span className="rw__cursor-in">
@@ -1416,14 +1512,14 @@ export default function RunwayPage() {
                     <button
                       key={l.key}
                       ref={(el) => (tickRefs.current[i] = el)}
-                      className={`rw__tick${i < index ? ' is-past' : ''}${playing && i === index ? ' is-run' : ''}`}
+                      className={`rw__tick${i < safeIndex ? ' is-past' : ''}${playing && i === safeIndex ? ' is-run' : ''}`}
                       type="button"
                       data-rw-tick={i}
-                      aria-current={i === index ? 'true' : 'false'}
+                      aria-current={i === safeIndex ? 'true' : 'false'}
                       aria-label={`Look ${i + 1}: ${l.name}`}
                       onClick={() => go(i)}
                     >
-                      <span className="rw__tick-bar" key={i === index ? `bar-${runTick}` : undefined} />
+                      <span className="rw__tick-bar" key={i === safeIndex ? `bar-${runTick}` : undefined} />
                       <span className="rw__tick-label">
                         {String(i + 1).padStart(2, '0')}
                         <span className="rw__tick-name">&nbsp;&nbsp;{l.name}</span>
@@ -1474,7 +1570,7 @@ export default function RunwayPage() {
                 }}
               >
                 <div className="rw__lb-stage" ref={lbStageRef}>
-                  {lbVisible && (
+                  {lbVisible && activeLookObj && (
                     <div
                       className="rw__lb-model"
                       ref={lbModelRef}
@@ -1488,7 +1584,11 @@ export default function RunwayPage() {
                         >
                           <img
                             src={activeLookObj.model640}
-                            srcSet={`${activeLookObj.model640} 640w, ${activeLookObj.model1080} 1080w`}
+                            srcSet={
+                              activeLookObj.model1080 && activeLookObj.model1080 !== activeLookObj.model640
+                                ? `${activeLookObj.model640} 640w, ${activeLookObj.model1080} 1080w`
+                                : undefined
+                            }
                             sizes={`${Math.round(lbModelH * 0.5625)}px`}
                             loading="eager"
                             decoding="async"
@@ -1500,7 +1600,7 @@ export default function RunwayPage() {
                             alt={activeLookObj.name}
                           />
                           <div className="rw__pins">
-                            {activeLookObj.pins.map((pin, pIdx) => {
+                            {(activeLookObj.pins || []).map((pin, pIdx) => {
                               const nPin = pIdx + 1;
                               return (
                                 <button
@@ -1528,9 +1628,9 @@ export default function RunwayPage() {
                 <div className="rw__lb-top">
                   <p className="rw__lb-cap">
                     <span className="rw__lb-kicker">
-                      Look {String(index + 1).padStart(2, '0')}
+                      Look {String(safeIndex + 1).padStart(2, '0')}
                     </span>
-                    <span className="rw__lb-name">{activeLookObj.name}</span>
+                    <span className="rw__lb-name">{activeLookObj?.name}</span>
                   </p>
                   <button
                     ref={lbCloseRef}
@@ -1569,14 +1669,19 @@ export default function RunwayPage() {
                     className={`rw__label${panelEnterTick > 0 ? ' is-swap' : ''}`}
                     key={`pieces-${panelEnterTick}`}
                   >
-                    3 pieces
+                    {activeLookObj?.products?.length || 0}{' '}
+                    {(activeLookObj?.products?.length || 0) === 1 ? 'piece' : 'pieces'}
                   </span>
                 </div>
 
                 {looks.map((look, lookIdx) => {
-                  const isActive = lookIdx === index;
-                  const allAdded = look.products.every((_, ci) => addedMap[`${lookIdx}:${ci + 1}`]);
+                  const isActive = lookIdx === safeIndex;
+                  const validProds = (look.products || []).filter((pid) => itemsById[pid]);
+                  const allAdded =
+                    validProds.length > 0 &&
+                    validProds.every((_, ci) => addedMap[`${lookIdx}:${ci + 1}`]);
                   const msg = panelMsgs[lookIdx] || '';
+                  const bundle = getLookBundleTotals(look);
 
                   return (
                     <div
@@ -1587,7 +1692,9 @@ export default function RunwayPage() {
                     >
                       <div className="rw__mhead">
                         <span className="rw__mhead-title">{look.name}</span>
-                        <span className="rw__label">3 pieces</span>
+                        <span className="rw__label">
+                          {validProds.length} {validProds.length === 1 ? 'piece' : 'pieces'}
+                        </span>
                       </div>
 
                       <ul
@@ -1595,11 +1702,11 @@ export default function RunwayPage() {
                         role="list"
                         ref={(el) => (panelListRefs.current[lookIdx] = el)}
                       >
-                        {look.products.map((prodId, ci) => {
+                        {validProds.map((prodId, ci) => {
                           const nCard = ci + 1;
                           const key = `${lookIdx}:${nCard}`;
-                          const item = ITEMS_BY_ID[prodId];
-                          const tagText = look.tags[ci];
+                          const item = itemsById[prodId];
+                          const tagText = look.tags?.[ci];
                           const isAdded = Boolean(addedMap[key]);
                           const isLoading = Boolean(loadingMap[key]);
                           const isPicking = Boolean(pickingMap[key]) || mobileSheetKey === key;
@@ -1638,7 +1745,7 @@ export default function RunwayPage() {
                                 <img
                                   src={item.image}
                                   width={400}
-                                  height={item.height}
+                                  height={item.height || 500}
                                   loading="lazy"
                                   decoding="async"
                                   alt=""
@@ -1658,7 +1765,7 @@ export default function RunwayPage() {
                                   {item.name}
                                 </a>
                                 <span className="rw__price">
-                                  <span>{USD.format(item.price)}</span>
+                                  <span>{INR.format(item.price)}</span>
                                 </span>
                               </div>
 
@@ -1701,11 +1808,13 @@ export default function RunwayPage() {
                         <div className="rw__bundle-row">
                           <div className="rw__bundle-copy">
                             <span className="rw__bundle-title">Complete the look</span>
-                            <span className="rw__bundle-note">Bundle all 3 and save 10%</span>
+                            <span className="rw__bundle-note">
+                              Bundle all {validProds.length} and save {bundle.discountPct}%
+                            </span>
                           </div>
                           <div className="rw__bundle-price">
-                            <s>$547.00</s>
-                            <strong>$492.30</strong>
+                            <s>{bundle.subtotalFormatted}</s>
+                            <strong>{bundle.discountedFormatted}</strong>
                           </div>
                         </div>
 
@@ -1716,7 +1825,7 @@ export default function RunwayPage() {
                           onClick={() => handleAddFullLook(lookIdx)}
                         >
                           <span className="rw__cta-add">Add full look to bag</span>
-                          <span className="rw__cta-m">Add full look — $492.30</span>
+                          <span className="rw__cta-m">Add full look — {bundle.discountedFormatted}</span>
                           <span className="rw__cta-done">Full look in your bag</span>
                           <svg className="rw__cta-arrow" width="22" height="12" viewBox="0 0 26 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                             <path d="M1 7h24M19 1l6 6-6 6" />

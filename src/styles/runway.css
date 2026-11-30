@@ -126,6 +126,28 @@ runway-section {
   max-width: 46ch;
 }
 
+.rw__gesture-hint {
+  font-size: var(--rw-label);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--rw-muted);
+  white-space: nowrap;
+  padding: 7px 13px;
+  border: 1px solid var(--rw-line);
+  border-radius: 30px;
+  transition: opacity .35s var(--rw-ease);
+}
+
+.rw.rw--zoom .rw__gesture-hint {
+  opacity: 0;
+}
+
+@media (max-width: 1099px) {
+  .rw__gesture-hint {
+    display: none;
+  }
+}
+
 .rw__sr {
   position: absolute;
   width: 1px;
@@ -143,6 +165,7 @@ runway-section {
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
+  background: radial-gradient(ellipse 68% 72% at 50% 56%, var(--surface-spot-center) 0%, var(--rw-stage) 76%);
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
@@ -451,7 +474,8 @@ runway-section {
   opacity: 0;
 }
 
-.rw__stage.is-sweep .rw__sweep::before {
+.rw__stage.is-sweep .rw__sweep::before,
+.rw__sweep.is-sweep::before {
   animation: rw-sweep 1.5s var(--rw-ease-silk);
 }
 
