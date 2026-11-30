@@ -13,11 +13,22 @@ function normalizeRoute(pathname) {
 }
 
 export function RouterProvider({ children }) {
-  const [locationState, setLocationState] = useState(() => ({
-    pathname: normalizeRoute(window.location.pathname),
-    search: window.location.search,
-    hash: window.location.hash,
-  }));
+  const [locationState, setLocationState] = useState(() => {
+    const initialPath = normalizeRoute(window.location.pathname);
+    if (initialPath === '/' && !window.location.search && !window.location.hash) {
+      window.history.replaceState({}, '', '/about');
+      return {
+        pathname: '/about',
+        search: '',
+        hash: '',
+      };
+    }
+    return {
+      pathname: initialPath,
+      search: window.location.search,
+      hash: window.location.hash,
+    };
+  });
 
   useEffect(() => {
     const onPop = () => {
