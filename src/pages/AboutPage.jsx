@@ -220,7 +220,6 @@ export default function AboutPage() {
                   aria-selected={sel}
                   className={`ab-offer-tab${sel ? ' is-active' : ''}`}
                   onClick={() => setActiveOfferIdx(idx)}
-                  data-reveal
                 >
                   <div className="ab-offer-tab__thumb">
                     <img src={cfg.thumb} alt="" aria-hidden="true" loading="lazy" />
@@ -235,7 +234,7 @@ export default function AboutPage() {
           </div>
 
           {currentOffer && currentCfg && (
-            <div className="ab-offer-panel" role="tabpanel" aria-label={`${currentOffer.title} workspace`} data-reveal>
+            <div className="ab-offer-panel" role="tabpanel" aria-label={`${currentOffer.title} workspace`}>
               <div className="ab-offer-panel__head">
                 <div>
                   <span className="ab-eyebrow ab-eyebrow--panel">{currentOffer.code} · {currentOffer.tag}</span>
@@ -404,7 +403,7 @@ export default function AboutPage() {
                 const curVar = selectedKidsSizes[kid.id] ?? kid.variants?.[0]?.id;
                 const isAdded = addedIds[kid.id];
                 return (
-                  <article key={kid.id} className="ab-kid-card" data-reveal>
+                  <article key={kid.id} className="ab-kid-card">
                     <div className="ab-kid-card__media">
                       {kid.tag && <span className="ab-kid-card__badge">{kid.tag}</span>}
                       <img src={kid.image} alt={kid.name} loading="lazy" />
