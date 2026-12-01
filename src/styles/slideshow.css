@@ -21,6 +21,7 @@
   margin: 0;
   border-radius: 0;
   border: none;
+  touch-action: pan-y;
   background:
     radial-gradient(circle at 22% 45%, var(--surface-hero-glow-1) 0%, transparent 55%),
     radial-gradient(circle at 80% 35%, var(--surface-hero-glow-2) 0%, transparent 52%),
@@ -302,18 +303,23 @@
 }
 
 @media (max-width: 640px) {
-  .ss-slide__inner { padding: 24px 18px 46px; gap: 16px; }
+  .ss-slide__inner { padding: 20px 16px 42px; gap: 14px; }
+  .ss-title__main { font-size: 28px; }
+  .ss-title__gold { font-size: 24px; }
+  .ss-subtitle { font-size: 12.5px; }
+  .ss-actions { width: 100%; gap: 8px; }
+  .ss-btn { padding: 10px 14px; font-size: 10.5px; flex: 1 1 auto; }
   .ss-arrow {
     top: auto;
-    bottom: 120px;
+    bottom: 112px;
     transform: none;
-    width: 34px;
-    height: 34px;
+    width: 32px;
+    height: 32px;
     font-size: 18px;
   }
   .ss-arrow--prev { left: 10px; }
   .ss-arrow--next { right: 10px; }
-  .ss-stage-card { height: 225px; padding: 14px 12px 0; }
+  .ss-stage-card { height: 215px; padding: 12px 10px 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

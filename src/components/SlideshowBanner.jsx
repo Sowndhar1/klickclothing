@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useRouter } from '../context/RouterContext';
 import { IMG_ASSETS } from '../data/catalog';
 import '../styles/slideshow.css';
@@ -76,6 +76,7 @@ export default function SlideshowBanner({ compact = false, intervalMs = 5000 }) 
   const slides = DEFAULT_SLIDES;
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  const touchStartX = useRef(null);
 
   const goNext = useCallback(() => {
     setActive((prev) => (prev + 1) % slides.length);
@@ -84,6 +85,24 @@ export default function SlideshowBanner({ compact = false, intervalMs = 5000 }) 
   const goPrev = useCallback(() => {
     setActive((prev) => (prev - 1 + slides.length) % slides.length);
   }, [slides.length]);
+
+  const handleTouchStart = (e) => {
+    touchStartX.current = e.touches?.[0]?.clientX ?? null;
+    setPaused(true);
+  };
+
+  const handleTouchEnd = (e) => {
+    const startX = touchStartX.current;
+    touchStartX.current = null;
+    setPaused(false);
+    if (startX === null) return;
+    const endX = e.changedTouches?.[0]?.clientX ?? startX;
+    const delta = endX - startX;
+    if (Math.abs(delta) > 40) {
+      if (delta < 0) goNext();
+      else goPrev();
+    }
+  };
 
   useEffect(() => {
     if (paused) return;
@@ -131,6 +150,8 @@ export default function SlideshowBanner({ compact = false, intervalMs = 5000 }) 
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
     >
       <div className="ss-frame">
         <div

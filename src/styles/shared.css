@@ -618,30 +618,46 @@ button:focus-visible, a:focus-visible {
     gap: 12px;
   }
   .site-header {
-    height: 60px;
-    padding: 0 16px;
+    height: 58px;
+    padding: 0 14px;
     gap: 10px;
   }
   .site-header .brand {
     gap: 6px;
+    margin-right: 4px;
+    flex-shrink: 0;
   }
   .site-header .brand-mark {
     width: auto;
-    height: 18px;
-    max-width: 50px;
+    height: 19px;
+    max-width: 44px;
   }
   .site-header .brand-wordmark {
     font-size: 13px;
   }
   .site-header nav {
-    gap: 10px;
-    font-size: 11px;
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 12px;
+    font-size: 11.5px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .site-header nav::-webkit-scrollbar {
+    display: none;
   }
   .site-header nav a {
     padding: 12px 0;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   .site-header nav a:nth-child(4) {
     display: none;
+  }
+  .header-actions {
+    flex-shrink: 0;
+    gap: 4px;
   }
   .theme-toggle {
     padding: 0 7px;
@@ -655,7 +671,7 @@ button:focus-visible, a:focus-visible {
     margin-left: 0;
   }
   .site-footer {
-    padding: 36px 20px 28px;
+    padding: 36px 18px 26px;
   }
   .site-footer__grid {
     grid-template-columns: 1fr;
@@ -667,13 +683,20 @@ button:focus-visible, a:focus-visible {
   }
 }
 
+@media (max-width: 520px) {
+  .site-header .brand-wordmark {
+    display: none;
+  }
+}
+
 @media (max-width: 374px) {
   .site-header {
-    padding: 0 14px;
-    gap: 10px;
+    padding: 0 12px;
+    gap: 8px;
   }
   .site-header nav {
     gap: 10px;
+    font-size: 11px;
   }
 }
 
