@@ -352,7 +352,7 @@
 
 .lp-editorial {
   position: relative;
-  padding: 84px 56px;
+  padding: 52px 44px;
   border-bottom: 1px solid var(--rw-c-line);
   overflow: hidden;
   background: #FFFFFF;
@@ -494,7 +494,7 @@
 }
 
 .lp-products {
-  padding: 84px 56px;
+  padding: 52px 44px;
   border-bottom: 1px solid var(--rw-c-line);
   background: var(--rw-c-stage);
 }
@@ -743,15 +743,15 @@
 .lp-split {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
-  padding: 84px 56px;
+  gap: 20px;
+  padding: 52px 44px;
   background: #FFFFFF;
 }
 
 .lp-feature {
   position: relative;
-  min-height: 400px;
-  padding: 40px;
+  min-height: 320px;
+  padding: 32px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;

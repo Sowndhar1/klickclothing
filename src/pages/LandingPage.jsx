@@ -3,6 +3,7 @@ import { INR } from '../data/catalog';
 import { useBag } from '../context/BagContext';
 import { useSite } from '../context/SiteContext';
 import { Link, useRouter } from '../context/RouterContext';
+import SlideshowBanner from '../components/SlideshowBanner';
 import Footer from '../components/Footer';
 import '../styles/landing.css';
 
@@ -315,6 +316,9 @@ export default function LandingPage() {
           })}
         </div>
       </section>
+
+      {/* 2B. Highlight Slideshow Banner */}
+      <SlideshowBanner compact />
 
       {/* 3. Our Products Interactive Grid */}
       <section className="lp-products" id="collection" aria-labelledby="products-heading">
