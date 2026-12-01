@@ -15,7 +15,6 @@ import womenMochaLongsleeveTee from '../assets/img/women/women-mocha-longsleeve-
 import womenMochaVneckTee from '../assets/img/women/women-mocha-vneck-tee.png';
 import womenCocoaCoordTee from '../assets/img/women/women-cocoa-coord-tee.png';
 import womenOliveVneckTee from '../assets/img/women/women-olive-vneck-tee.png';
-import womenSageMmTee from '../assets/img/women/women-sage-mm-tee.png';
 import womenSlateMmTee from '../assets/img/women/women-slate-mm-tee.png';
 import womenUltraflexTee from '../assets/img/women/women-ultraflex-tee.png';
 import kidsCharcoalSnowTee from '../assets/img/kids/kids-charcoal-snow-tee.png';
@@ -43,7 +42,6 @@ export const IMG_ASSETS = {
   womenMochaVneckTee,
   womenCocoaCoordTee,
   womenOliveVneckTee,
-  womenSageMmTee,
   womenSlateMmTee,
   womenUltraflexTee,
   kidsCharcoalSnowTee,
@@ -128,17 +126,17 @@ export const KLICK_CATALOG = {
       ],
     },
     {
-      key: 'wSage06',
-      name: 'MM XXIV Sage Drop',
-      description: 'Botanical washed sage cotton with tonal chest embroidery.',
-      model640: womenSageMmTee,
-      model1080: womenSageMmTee,
-      products: ['women-sage-mm-tee', 'women-slate-mm-tee', 'women-olive-vneck-tee'],
+      key: 'wCharcoal06',
+      name: 'Charcoal & Olive Women’s Drop',
+      description: 'Acid-washed charcoal & olive everyday silhouettes with soft street drape.',
+      model640: womenCharcoalTee,
+      model1080: womenCharcoalTee,
+      products: ['women-charcoal-tee', 'women-olive-vneck-tee', 'women-ultraflex-tee'],
       tags: ['New', null, null],
       pins: [
-        { name: 'Women’s Sage MM XXIV Wash Tee', x: 52, y: 48 },
-        { name: 'Women’s Slate MM XXIV Wash Tee', x: 26, y: 58 },
-        { name: 'Women’s Olive V-Neck Acid Tee', x: 66, y: 72 },
+        { name: 'Women’s Charcoal Acid Oversized Tee', x: 52, y: 48 },
+        { name: 'Women’s Olive V-Neck Acid Tee', x: 26, y: 58 },
+        { name: 'Women’s Ultreaflex Smoke Wash Tee', x: 66, y: 72 },
       ],
     },
     {
@@ -439,28 +437,6 @@ export const KLICK_CATALOG = {
         { id: 92205, a: true, o: ['XL'] },
       ],
       url: 'https://klickclothing.com/products/womens-vintage-cocoa-coord-tee',
-    },
-    {
-      id: 'women-sage-mm-tee',
-      name: 'Women’s Sage MM XXIV Wash Tee',
-      category: 'women',
-      tag: 'New',
-      type: 'Klikclothing',
-      legend: 'Size',
-      price: 949,
-      image: womenSageMmTee,
-      width: 400,
-      height: 520,
-      sheetH: 210,
-      sizes: ['XS', 'S', 'M', 'L', 'XL'],
-      variants: [
-        { id: 92301, a: true, o: ['XS'] },
-        { id: 92302, a: true, o: ['S'] },
-        { id: 92303, a: true, o: ['M'] },
-        { id: 92304, a: true, o: ['L'] },
-        { id: 92305, a: true, o: ['XL'] },
-      ],
-      url: 'https://klickclothing.com/products/womens-sage-mm-xxiv-wash-tee',
     },
     {
       id: 'women-slate-mm-tee',

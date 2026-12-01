@@ -110,7 +110,7 @@ export default function AboutPage() {
     },
     {
       mode: 'catalog', categoryLabel: "Women's Apparel",
-      thumb: womenProducts[0]?.image || IMG_ASSETS.womenSageMmTee,
+      thumb: womenProducts[0]?.image || IMG_ASSETS.womenCharcoalTee,
       products: womenProducts.slice(0, 4),
       primaryLink: '/?cat=women#collection', primaryLabel: `All Women's (${womenProducts.length})`,
       secondaryLink: '/looks', secondaryLabel: 'Style in 3D',

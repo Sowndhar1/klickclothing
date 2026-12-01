@@ -45,7 +45,7 @@ const DEFAULT_SLIDES = [
     primaryLabel: "Shop Women's Line",
     secondaryTo: '/looks?look=3',
     secondaryLabel: 'Style in 3D',
-    mainImg: IMG_ASSETS.womenSageMmTee,
+    mainImg: IMG_ASSETS.womenCharcoalTee,
     accentImg: IMG_ASSETS.womenCocoaCoordTee,
     badge: 'XS – XL · Dispatch Ready',
   },
@@ -156,34 +156,36 @@ export default function SlideshowBanner({ compact = false, intervalMs = 4800 }) 
                 className={`ss-slide${isCurrent ? ' is-current' : ''}`}
                 aria-hidden={!isCurrent}
               >
-                <div className="ss-slide__copy">
-                  <div className="ss-slide__top-meta">
-                    <span className="ss-eyebrow">{slide.eyebrow}</span>
-                    <span className="ss-pill-badge">{slide.badge}</span>
+                <div className="ss-slide__inner">
+                  <div className="ss-slide__copy">
+                    <div className="ss-slide__top-meta">
+                      <span className="ss-eyebrow">{slide.eyebrow}</span>
+                      <span className="ss-pill-badge">{slide.badge}</span>
+                    </div>
+                    <h2 className="ss-title">{slide.title}</h2>
+                    <p className="ss-subtitle">{slide.subtitle}</p>
+                    <div className="ss-actions">
+                      {renderCta(slide.primaryTo, `${slide.primaryLabel} →`, 'ss-btn ss-btn--primary')}
+                      {renderCta(slide.secondaryTo, slide.secondaryLabel, 'ss-btn ss-btn--ghost')}
+                    </div>
                   </div>
-                  <h2 className="ss-title">{slide.title}</h2>
-                  <p className="ss-subtitle">{slide.subtitle}</p>
-                  <div className="ss-actions">
-                    {renderCta(slide.primaryTo, `${slide.primaryLabel} →`, 'ss-btn ss-btn--primary')}
-                    {renderCta(slide.secondaryTo, slide.secondaryLabel, 'ss-btn ss-btn--ghost')}
-                  </div>
-                </div>
 
-                <div className="ss-slide__stage">
-                  <div className="ss-stage-card">
-                    <img
-                      src={slide.mainImg}
-                      alt={slide.title}
-                      className="ss-stage-card__main"
-                      loading={idx === 0 ? 'eager' : 'lazy'}
-                    />
-                    <img
-                      src={slide.accentImg}
-                      alt=""
-                      aria-hidden="true"
-                      className="ss-stage-card__side"
-                      loading={idx === 0 ? 'eager' : 'lazy'}
-                    />
+                  <div className="ss-slide__stage">
+                    <div className="ss-stage-card">
+                      <img
+                        src={slide.mainImg}
+                        alt={slide.title}
+                        className="ss-stage-card__main"
+                        loading={idx === 0 ? 'eager' : 'lazy'}
+                      />
+                      <img
+                        src={slide.accentImg}
+                        alt=""
+                        aria-hidden="true"
+                        className="ss-stage-card__side"
+                        loading={idx === 0 ? 'eager' : 'lazy'}
+                      />
+                    </div>
                   </div>
                 </div>
               </div>

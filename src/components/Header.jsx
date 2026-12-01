@@ -3,7 +3,7 @@ import { useBag } from '../context/BagContext';
 import { useSite } from '../context/SiteContext';
 import { Link, useRouter } from '../context/RouterContext';
 
-const THEME_KEY = 'klikclothing-theme-v1';
+const THEME_KEY = 'klikclothing-theme-v2';
 
 export default function Header() {
   const { totalCount, openBag } = useBag();
@@ -26,7 +26,7 @@ export default function Header() {
       localStorage.setItem(THEME_KEY, theme);
     } catch {}
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'mono' ? '#161616' : '#0F2C1F');
+    if (meta) meta.setAttribute('content', theme === 'mono' ? '#161616' : '#0E2038');
   }, [theme]);
 
   useEffect(() => {
@@ -82,15 +82,15 @@ export default function Header() {
             type="button"
             className="theme-toggle"
             onClick={() => setTheme(nextTheme)}
-            aria-label={`Switch to ${nextTheme === 'mono' ? 'White & Black theme' : 'Forest & Sandstone theme'}`}
-            title={`Switch to ${nextTheme === 'mono' ? 'White & Black theme' : 'Forest & Sandstone theme'}`}
+            aria-label={`Switch to ${nextTheme === 'mono' ? 'White & Black theme' : 'Midnight Indigo & White theme'}`}
+            title={`Switch to ${nextTheme === 'mono' ? 'White & Black theme' : 'Midnight Indigo & White theme'}`}
           >
             <span
               className={`theme-toggle__swatch theme-toggle__swatch--${theme === 'mono' ? 'warm' : 'mono'}`}
               aria-hidden="true"
             />
             <span className="theme-toggle__label">
-              {theme === 'mono' ? 'B&W' : 'Forest'}
+              {theme === 'mono' ? 'B&W' : 'Indigo'}
             </span>
           </button>
           <button id="open-bag" type="button" aria-label="Open styling bag" onClick={openBag}>

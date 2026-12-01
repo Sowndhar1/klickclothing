@@ -50,7 +50,7 @@ export const DEFAULT_SITE_CONFIG = {
       title: 'Clothing that moves with your style.',
       desc: 'Tiruppur retail drops, custom T-shirts, wholesale & job work.',
       cta: 'Explore About Us',
-      image: IMG_ASSETS.womenSageMmTee,
+      image: IMG_ASSETS.womenCharcoalTee,
     },
   },
   about: {
