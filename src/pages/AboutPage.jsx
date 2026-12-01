@@ -195,101 +195,16 @@ export default function AboutPage() {
       {/* 1. Slideshow Banner right at entry */}
       <SlideshowBanner />
 
-      {/* 2. Compact House-Garden Studio Strip */}
-      <section className="ab-intro-bar" aria-labelledby="ab-hero-title">
-        <div className="ab-intro-bar__inner" data-reveal>
-          <div className="ab-intro-bar__left">
-            <span className="ab-eyebrow">{ab.kicker}</span>
-            <h1 className="ab-intro-bar__title" id="ab-hero-title">{ab.title}</h1>
-            <p className="ab-intro-bar__lead">{ab.lead}</p>
-          </div>
-          <div className="ab-intro-bar__right">
-            <div className="ab-tags">
-              {(ab.pills || []).map((pill) => (
-                <span key={pill} className="ab-tag">{pill}</span>
-              ))}
-            </div>
-            <div className="ab-intro-bar__btns">
-              <Link className="ab-btn ab-btn--dark" to="/?cat=all#collection">
-                Shop Collection →
-              </Link>
-              <Link className="ab-btn ab-btn--outline" to="/custom">
-                Custom Studio
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. Kids Capsule Spotlight */}
-      {kidsProducts.length > 0 && (
-        <section className="ab-section ab-section--accent" id="kids-spotlight" aria-labelledby="ab-kids-title">
-          <div className="ab-section__inner">
-            <div className="ab-compact-head" data-reveal>
-              <div>
-                <span className="ab-eyebrow">JUNIOR CAPSULE · AGES 4–14Y</span>
-                <h2 className="ab-section__title" id="ab-kids-title">Kids Acid-Wash &amp; Play Drops</h2>
-              </div>
-              <Link className="ab-btn ab-btn--dark" to="/?cat=kids#collection">
-                All Kids ({kidsProducts.length}) →
-              </Link>
-            </div>
-
-            <div className="ab-kids__grid">
-              {kidsProducts.map((kid) => {
-                const curVar = selectedKidsSizes[kid.id] ?? kid.variants?.[0]?.id;
-                const isAdded = addedIds[kid.id];
-                return (
-                  <article key={kid.id} className="ab-kid-card" data-reveal>
-                    <div className="ab-kid-card__media">
-                      {kid.tag && <span className="ab-kid-card__badge">{kid.tag}</span>}
-                      <img src={kid.image} alt={kid.name} loading="lazy" />
-                    </div>
-                    <div className="ab-kid-card__body">
-                      <h3>{kid.name}</h3>
-                      <span className="ab-kid-card__price">{INR.format(kid.price)}</span>
-                      <div className="ab-kid-card__sizes">
-                        {(kid.sizes || []).slice(0, 4).map((sz, si) => {
-                          const v = kid.variants?.[si];
-                          if (!v) return null;
-                          return (
-                            <button
-                              key={v.id}
-                              type="button"
-                              className={`ab-size-chip${Number(curVar) === Number(v.id) ? ' is-active' : ''}`}
-                              onClick={() => handleSize(kid.id, v.id, setSelectedKidsSizes)}
-                            >
-                              {sz}
-                            </button>
-                          );
-                        })}
-                      </div>
-                      <button
-                        type="button"
-                        className={`ab-kid-card__add${isAdded ? ' is-added' : ''}`}
-                        onClick={() => handleAdd(kid, selectedKidsSizes, setSelectedKidsSizes)}
-                      >
-                        {isAdded ? `✓ Added (${isAdded})` : '+ Add to Bag'}
-                      </button>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* 4. What We Offer — Live Interactive Workbench */}
-      <section className="ab-section" id="what-we-offer" aria-labelledby="ab-offer-title">
+      {/* 2. SIGNATURE CAPABILITIES — Listed upfront & highlighted */}
+      <section className="ab-section ab-section--signature" id="what-we-offer" aria-labelledby="ab-offer-title">
         <div className="ab-section__inner">
           <div className="ab-compact-head" data-reveal>
             <div>
-              <span className="ab-eyebrow">02 · CAPABILITIES</span>
+              <span className="ab-eyebrow ab-eyebrow--gold">01 · SIGNATURE OFFERINGS</span>
               <h2 className="ab-section__title" id="ab-offer-title">What We Offer</h2>
             </div>
             <p className="ab-head-note">
-              Pick a category to shop ready stock, launch the Custom Studio, or estimate bulk pricing.
+              Men, Women &amp; Kids collections, Live Custom T-Shirt Studio, wholesale supply &amp; Tiruppur garment job work.
             </p>
           </div>
 
@@ -311,7 +226,7 @@ export default function AboutPage() {
                     <img src={cfg.thumb} alt="" aria-hidden="true" loading="lazy" />
                   </div>
                   <div className="ab-offer-tab__info">
-                    <span className="ab-offer-tab__code">{item.code}</span>
+                    <span className="ab-offer-tab__code">{item.code} · {item.tag.split('·')[0].trim()}</span>
                     <span className="ab-offer-tab__title">{item.title}</span>
                   </div>
                 </button>
@@ -323,7 +238,7 @@ export default function AboutPage() {
             <div className="ab-offer-panel" role="tabpanel" aria-label={`${currentOffer.title} workspace`} data-reveal>
               <div className="ab-offer-panel__head">
                 <div>
-                  <span className="ab-eyebrow">{currentOffer.code} · {currentOffer.tag}</span>
+                  <span className="ab-eyebrow ab-eyebrow--panel">{currentOffer.code} · {currentOffer.tag}</span>
                   <h3 className="ab-offer-panel__title">{currentOffer.title}</h3>
                   <p className="ab-offer-panel__desc">{currentOffer.desc}</p>
                   <ul className="ab-offer-panel__pts">
@@ -331,15 +246,15 @@ export default function AboutPage() {
                   </ul>
                 </div>
                 <div className="ab-offer-panel__ctas">
-                  <Link className="ab-btn ab-btn--dark" to={currentCfg.primaryLink}>
+                  <Link className="ab-btn ab-btn--white" to={currentCfg.primaryLink}>
                     {currentCfg.primaryLabel} →
                   </Link>
                   {currentCfg.secondaryLink.startsWith('#') ? (
-                    <a className="ab-btn ab-btn--outline" href={currentCfg.secondaryLink} onClick={(e) => scrollToEnquiry(e, currentOffer.title)}>
+                    <a className="ab-btn ab-btn--glass" href={currentCfg.secondaryLink} onClick={(e) => scrollToEnquiry(e, currentOffer.title)}>
                       {currentCfg.secondaryLabel}
                     </a>
                   ) : (
-                    <Link className="ab-btn ab-btn--outline" to={currentCfg.secondaryLink}>{currentCfg.secondaryLabel}</Link>
+                    <Link className="ab-btn ab-btn--glass" to={currentCfg.secondaryLink}>{currentCfg.secondaryLabel}</Link>
                   )}
                 </div>
               </div>
@@ -467,6 +382,91 @@ export default function AboutPage() {
               )}
             </div>
           )}
+        </div>
+      </section>
+
+      {/* 3. Kids Capsule Spotlight */}
+      {kidsProducts.length > 0 && (
+        <section className="ab-section ab-section--accent" id="kids-spotlight" aria-labelledby="ab-kids-title">
+          <div className="ab-section__inner">
+            <div className="ab-compact-head" data-reveal>
+              <div>
+                <span className="ab-eyebrow">02 · JUNIOR CAPSULE · AGES 4–14Y</span>
+                <h2 className="ab-section__title" id="ab-kids-title">Kids Acid-Wash &amp; Play Drops</h2>
+              </div>
+              <Link className="ab-btn ab-btn--dark" to="/?cat=kids#collection">
+                All Kids ({kidsProducts.length}) →
+              </Link>
+            </div>
+
+            <div className="ab-kids__grid">
+              {kidsProducts.map((kid) => {
+                const curVar = selectedKidsSizes[kid.id] ?? kid.variants?.[0]?.id;
+                const isAdded = addedIds[kid.id];
+                return (
+                  <article key={kid.id} className="ab-kid-card" data-reveal>
+                    <div className="ab-kid-card__media">
+                      {kid.tag && <span className="ab-kid-card__badge">{kid.tag}</span>}
+                      <img src={kid.image} alt={kid.name} loading="lazy" />
+                    </div>
+                    <div className="ab-kid-card__body">
+                      <h3>{kid.name}</h3>
+                      <span className="ab-kid-card__price">{INR.format(kid.price)}</span>
+                      <div className="ab-kid-card__sizes">
+                        {(kid.sizes || []).slice(0, 4).map((sz, si) => {
+                          const v = kid.variants?.[si];
+                          if (!v) return null;
+                          return (
+                            <button
+                              key={v.id}
+                              type="button"
+                              className={`ab-size-chip${Number(curVar) === Number(v.id) ? ' is-active' : ''}`}
+                              onClick={() => handleSize(kid.id, v.id, setSelectedKidsSizes)}
+                            >
+                              {sz}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <button
+                        type="button"
+                        className={`ab-kid-card__add${isAdded ? ' is-added' : ''}`}
+                        onClick={() => handleAdd(kid, selectedKidsSizes, setSelectedKidsSizes)}
+                      >
+                        {isAdded ? `✓ Added (${isAdded})` : '+ Add to Bag'}
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 4. Compact House-Garden Studio Strip */}
+      <section className="ab-intro-bar" aria-labelledby="ab-hero-title">
+        <div className="ab-intro-bar__inner" data-reveal>
+          <div className="ab-intro-bar__left">
+            <span className="ab-eyebrow">{ab.kicker}</span>
+            <h1 className="ab-intro-bar__title" id="ab-hero-title">{ab.title}</h1>
+            <p className="ab-intro-bar__lead">{ab.lead}</p>
+          </div>
+          <div className="ab-intro-bar__right">
+            <div className="ab-tags">
+              {(ab.pills || []).map((pill) => (
+                <span key={pill} className="ab-tag">{pill}</span>
+              ))}
+            </div>
+            <div className="ab-intro-bar__btns">
+              <Link className="ab-btn ab-btn--dark" to="/?cat=all#collection">
+                Shop Collection →
+              </Link>
+              <Link className="ab-btn ab-btn--outline" to="/custom">
+                Custom Studio
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
 
