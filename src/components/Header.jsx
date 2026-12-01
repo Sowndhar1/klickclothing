@@ -26,7 +26,7 @@ export default function Header() {
       localStorage.setItem(THEME_KEY, theme);
     } catch {}
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'mono' ? '#FFFFFF' : '#FAF7F2');
+    if (meta) meta.setAttribute('content', theme === 'mono' ? '#161616' : '#0F2C1F');
   }, [theme]);
 
   useEffect(() => {
@@ -39,65 +39,70 @@ export default function Header() {
   const nextTheme = theme === 'mono' ? 'warm' : 'mono';
 
   return (
-    <header
-      className={`site-header shopify-section-group-header-group${
-        pathname === '/looks' ? ' site-header--static' : ''
-      }${scrolled ? ' is-scrolled' : ''}`}
-    >
-      <Link to="/" className="brand" aria-label={`${site.brand.wordmark} Home`}>
-        <img
-          className="brand-mark"
-          src={site.brand.logo}
-          alt=""
-          width={64}
-          height={29}
-          draggable={false}
-        />
-        <span className="brand-wordmark">{site.brand.wordmark}</span>
-      </Link>
-      <nav aria-label="Main navigation">
-        <Link to="/" aria-current={pathname === '/' ? 'page' : undefined}>
-          {site.nav.homeLabel}
-        </Link>
-        <Link to="/looks" aria-current={pathname === '/looks' ? 'page' : undefined}>
-          {site.nav.runwayLabel}
-        </Link>
-        <Link to="/custom" aria-current={pathname === '/custom' ? 'page' : undefined}>
-          Custom
-        </Link>
-        <Link to="/#collection">{site.nav.collectionLabel}</Link>
-        <Link to="/about" aria-current={pathname === '/about' ? 'page' : undefined}>
-          {site.nav.aboutLabel}
-        </Link>
-        <Link to="/admin" aria-current={pathname === '/admin' ? 'page' : undefined}>
-          {site.nav.adminLabel}
-        </Link>
-      </nav>
-      <div className="header-actions">
-        <button
-          type="button"
-          className="theme-toggle"
-          onClick={() => setTheme(nextTheme)}
-          aria-label={`Switch to ${nextTheme === 'mono' ? 'White & Black theme' : 'Ivory & Terracotta theme'}`}
-          title={`Switch to ${nextTheme === 'mono' ? 'White & Black theme' : 'Ivory & Terracotta theme'}`}
-        >
-          <span
-            className={`theme-toggle__swatch theme-toggle__swatch--${theme === 'mono' ? 'warm' : 'mono'}`}
-            aria-hidden="true"
-          />
-          <span className="theme-toggle__label">
-            {theme === 'mono' ? 'B&W' : 'Ivory'}
-          </span>
-        </button>
-        <button id="open-bag" type="button" aria-label="Open styling bag" onClick={openBag}>
-          <svg width="22" height="24" viewBox="0 0 24 26" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true">
-            <path d="M4 8h16l1 16H3L4 8zM8 8V6a4 4 0 0 1 8 0v2" />
-          </svg>
-          <span data-cart-count className={totalCount > 0 ? 'has-items' : ''}>
-            {totalCount}
-          </span>
-        </button>
+    <>
+      <div className="site-announcement">
+        Tiruppur Mill Direct · Men, Women, Kids &amp; Custom Print Studio · Retail &amp; Wholesale
       </div>
-    </header>
+      <header
+        className={`site-header shopify-section-group-header-group${
+          pathname === '/looks' ? ' site-header--static' : ''
+        }${scrolled ? ' is-scrolled' : ''}`}
+      >
+        <Link to="/" className="brand" aria-label={`${site.brand.wordmark} Home`}>
+          <img
+            className="brand-mark"
+            src={site.brand.logo}
+            alt=""
+            width={64}
+            height={29}
+            draggable={false}
+          />
+          <span className="brand-wordmark">{site.brand.wordmark}</span>
+        </Link>
+        <nav aria-label="Main navigation">
+          <Link to="/" aria-current={pathname === '/' ? 'page' : undefined}>
+            {site.nav.homeLabel}
+          </Link>
+          <Link to="/looks" aria-current={pathname === '/looks' ? 'page' : undefined}>
+            {site.nav.runwayLabel}
+          </Link>
+          <Link to="/custom" aria-current={pathname === '/custom' ? 'page' : undefined}>
+            Custom
+          </Link>
+          <Link to="/#collection">{site.nav.collectionLabel}</Link>
+          <Link to="/about" aria-current={pathname === '/about' ? 'page' : undefined}>
+            {site.nav.aboutLabel}
+          </Link>
+          <Link to="/admin" aria-current={pathname === '/admin' ? 'page' : undefined}>
+            {site.nav.adminLabel}
+          </Link>
+        </nav>
+        <div className="header-actions">
+          <button
+            type="button"
+            className="theme-toggle"
+            onClick={() => setTheme(nextTheme)}
+            aria-label={`Switch to ${nextTheme === 'mono' ? 'White & Black theme' : 'Forest & Sandstone theme'}`}
+            title={`Switch to ${nextTheme === 'mono' ? 'White & Black theme' : 'Forest & Sandstone theme'}`}
+          >
+            <span
+              className={`theme-toggle__swatch theme-toggle__swatch--${theme === 'mono' ? 'warm' : 'mono'}`}
+              aria-hidden="true"
+            />
+            <span className="theme-toggle__label">
+              {theme === 'mono' ? 'B&W' : 'Forest'}
+            </span>
+          </button>
+          <button id="open-bag" type="button" aria-label="Open styling bag" onClick={openBag}>
+            <svg width="22" height="24" viewBox="0 0 24 26" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true">
+              <path d="M4 8h16l1 16H3L4 8zM8 8V6a4 4 0 0 1 8 0v2" />
+            </svg>
+            <span data-cart-count className={totalCount > 0 ? 'has-items' : ''}>
+              {totalCount}
+            </span>
+          </button>
+        </div>
+      </header>
+    </>
   );
 }
