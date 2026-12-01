@@ -6,82 +6,72 @@ import '../styles/slideshow.css';
 const DEFAULT_SLIDES = [
   {
     id: 'men',
-    tabNum: '01',
-    tabShort: 'Men',
-    eyebrow: 'MEN · 240 GSM ACID-WASH',
-    title: 'Mineral-Dyed Oversized Tees',
-    subtitle: 'Heavyweight combed Tiruppur cotton with vintage enzyme finishes. From ₹699.',
+    eyebrow: 'WHOLESALE & RETAIL · 240 GSM',
+    titleTop: 'Structured Fit.',
+    titleGold: 'Mineral Acid-Wash Tees.',
+    subtitle: 'Heavyweight combed Tiruppur cotton with vintage mineral finishes. From ₹699.',
     primaryTo: '/?cat=men#collection',
     primaryLabel: "Shop Men's Drops",
     secondaryTo: '/looks?look=1',
-    secondaryLabel: 'View in 3D',
+    secondaryLabel: 'View All Collection',
     mainImg: IMG_ASSETS.rustMarbleAcidWashTee,
     accentImg: IMG_ASSETS.indigoAcidWashTee,
-    badge: '240 GSM · Ready Stock',
   },
   {
     id: 'kids',
-    tabNum: '02',
-    tabShort: 'Kids',
     eyebrow: 'KIDS CAPSULE · AGES 4–14Y',
-    title: 'Junior Streetwear & Play Drops',
+    titleTop: 'Junior Streetwear.',
+    titleGold: 'Acid-Wash & Play Drops.',
     subtitle: 'Breathable pre-washed cotton for daily wear, gifting & school packs. From ₹599.',
     primaryTo: '/?cat=kids#collection',
     primaryLabel: 'Explore Kids Collection',
     secondaryTo: '/looks?look=6',
-    secondaryLabel: 'Junior Look',
+    secondaryLabel: 'Junior Lookbook',
     mainImg: IMG_ASSETS.kidsTerracottaTee,
     accentImg: IMG_ASSETS.kidsCoolDudeTee,
-    badge: '6 Junior Styles',
   },
   {
     id: 'women',
-    tabNum: '03',
-    tabShort: 'Women',
     eyebrow: 'WOMEN · EVERYDAY DRAPE',
-    title: 'Soft Wash & Co-Ord Silhouettes',
-    subtitle: 'Relaxed fits in XS–XL ready for single retail orders and boutiques.',
+    titleTop: 'Effortless Silhouettes.',
+    titleGold: 'Soft Wash & Co-Ords.',
+    subtitle: 'Relaxed fits in XS–XL ready for single retail orders and boutique packs.',
     primaryTo: '/?cat=women#collection',
     primaryLabel: "Shop Women's Line",
     secondaryTo: '/looks?look=3',
     secondaryLabel: 'Style in 3D',
     mainImg: IMG_ASSETS.womenCharcoalTee,
     accentImg: IMG_ASSETS.womenCocoaCoordTee,
-    badge: 'XS – XL · Dispatch Ready',
   },
   {
     id: 'custom',
-    tabNum: '04',
-    tabShort: 'Custom',
     eyebrow: 'LIVE T-SHIRT STUDIO',
-    title: 'Print Your Logo or Art Live',
-    subtitle: 'Upload front or back artwork, resize & preview in real time for 1 to 500+ tees.',
+    titleTop: 'Your Brand, Live.',
+    titleGold: 'Upload Art & Print Studio.',
+    subtitle: 'Preview artwork on front & back in real time — from 1 piece to 500+ bulk drops.',
     primaryTo: '/custom',
     primaryLabel: 'Launch Custom Studio',
     secondaryTo: '#what-we-offer',
     secondaryLabel: 'Explore Bulk Tiers',
     mainImg: IMG_ASSETS.customDesignAcidWashTee,
     accentImg: IMG_ASSETS.charcoalAcidWashTee,
-    badge: 'No Minimum Order',
   },
   {
     id: 'bulk',
-    tabNum: '05',
-    tabShort: 'Bulk',
     eyebrow: 'TIRUPPUR MILL DIRECT · B2B',
-    title: 'Wholesale Packs & Garment Job Work',
-    subtitle: 'Factory pricing on 10–250+ pcs across 180–280 GSM cotton & pan-India courier.',
+    titleTop: 'Direct Factory Rates.',
+    titleGold: 'Wholesale & Job Work.',
+    subtitle: 'Tier pricing on 10–250+ pcs across 180–280 GSM cotton with pan-India dispatch.',
     primaryTo: '#what-we-offer',
     primaryLabel: 'Calculate Bulk Quote',
     secondaryTo: '#find-us',
     secondaryLabel: 'Tiruppur Desk',
     mainImg: IMG_ASSETS.relaxAcidWashTee,
     accentImg: IMG_ASSETS.fahhAcidWashTee,
-    badge: 'Save up to 32%',
   },
 ];
 
-export default function SlideshowBanner({ compact = false, intervalMs = 4800 }) {
+export default function SlideshowBanner({ compact = false, intervalMs = 5000 }) {
   const { navigate } = useRouter();
   const slides = DEFAULT_SLIDES;
   const [active, setActive] = useState(0);
@@ -143,7 +133,6 @@ export default function SlideshowBanner({ compact = false, intervalMs = 4800 }) 
       onBlur={() => setPaused(false)}
     >
       <div className="ss-frame">
-        {/* Track */}
         <div
           className="ss-track"
           style={{ transform: `translate3d(-${active * 100}%, 0, 0)` }}
@@ -158,14 +147,14 @@ export default function SlideshowBanner({ compact = false, intervalMs = 4800 }) 
               >
                 <div className="ss-slide__inner">
                   <div className="ss-slide__copy">
-                    <div className="ss-slide__top-meta">
-                      <span className="ss-eyebrow">{slide.eyebrow}</span>
-                      <span className="ss-pill-badge">{slide.badge}</span>
-                    </div>
-                    <h2 className="ss-title">{slide.title}</h2>
+                    <span className="ss-eyebrow">{slide.eyebrow}</span>
+                    <h2 className="ss-title">
+                      <span className="ss-title__main">{slide.titleTop}</span>
+                      <span className="ss-title__gold">{slide.titleGold}</span>
+                    </h2>
                     <p className="ss-subtitle">{slide.subtitle}</p>
                     <div className="ss-actions">
-                      {renderCta(slide.primaryTo, `${slide.primaryLabel} →`, 'ss-btn ss-btn--primary')}
+                      {renderCta(slide.primaryTo, slide.primaryLabel, 'ss-btn ss-btn--primary')}
                       {renderCta(slide.secondaryTo, slide.secondaryLabel, 'ss-btn ss-btn--ghost')}
                     </div>
                   </div>
@@ -174,7 +163,7 @@ export default function SlideshowBanner({ compact = false, intervalMs = 4800 }) 
                     <div className="ss-stage-card">
                       <img
                         src={slide.mainImg}
-                        alt={slide.title}
+                        alt={`${slide.titleTop} ${slide.titleGold}`}
                         className="ss-stage-card__main"
                         loading={idx === 0 ? 'eager' : 'lazy'}
                       />
@@ -193,7 +182,6 @@ export default function SlideshowBanner({ compact = false, intervalMs = 4800 }) 
           })}
         </div>
 
-        {/* Left / Right arrows */}
         <button
           type="button"
           className="ss-arrow ss-arrow--prev"
@@ -211,8 +199,8 @@ export default function SlideshowBanner({ compact = false, intervalMs = 4800 }) 
           ›
         </button>
 
-        {/* Bottom bar: numbered slide tabs + dot progress */}
-        <div className="ss-controls" role="tablist" aria-label="Choose slide">
+        {/* Minimal bottom pill & dots indicator (like reference banner) */}
+        <div className="ss-dots" role="tablist" aria-label="Choose slide">
           {slides.map((slide, idx) => {
             const isActive = idx === active;
             return (
@@ -221,18 +209,10 @@ export default function SlideshowBanner({ compact = false, intervalMs = 4800 }) 
                 type="button"
                 role="tab"
                 aria-selected={isActive}
-                className={`ss-tab${isActive ? ' is-active' : ''}`}
+                aria-label={`Slide ${idx + 1}: ${slide.titleTop}`}
+                className={`ss-dot${isActive ? ' is-active' : ''}`}
                 onClick={() => setActive(idx)}
-              >
-                <span><em className="ss-tab__num">{slide.tabNum}</em> {slide.tabShort}</span>
-                {isActive && (
-                  <i
-                    key={`${active}-${paused}`}
-                    className={`ss-tab__bar${paused ? ' is-paused' : ''}`}
-                    style={{ animationDuration: `${intervalMs}ms` }}
-                  />
-                )}
-              </button>
+              />
             );
           })}
         </div>

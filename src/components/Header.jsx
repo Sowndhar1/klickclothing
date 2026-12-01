@@ -5,6 +5,14 @@ import { Link, useRouter } from '../context/RouterContext';
 
 const THEME_KEY = 'klikclothing-theme-v2';
 
+const MARQUEE_ITEMS = [
+  '100% DIRECT FACTORY GUARANTEE — TIRUPPUR DISPATCH IN 24 HOURS',
+  '240 GSM OVERSIZED ACID-WASH & MINERAL DYES',
+  'MEN, WOMEN & KIDS CAPSULES READY STOCK',
+  'CUSTOM T-SHIRT STUDIO — FRONT & BACK LIVE PRINT',
+  'WHOLESALE PACKS & GARMENT JOB WORK',
+];
+
 export default function Header() {
   const { totalCount, openBag } = useBag();
   const { site } = useSite();
@@ -26,7 +34,7 @@ export default function Header() {
       localStorage.setItem(THEME_KEY, theme);
     } catch {}
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'mono' ? '#161616' : '#0E2038');
+    if (meta) meta.setAttribute('content', '#FFFFFF');
   }, [theme]);
 
   useEffect(() => {
@@ -40,9 +48,6 @@ export default function Header() {
 
   return (
     <>
-      <div className="site-announcement">
-        Tiruppur Mill Direct · Men, Women, Kids &amp; Custom Print Studio · Retail &amp; Wholesale
-      </div>
       <header
         className={`site-header shopify-section-group-header-group${
           pathname === '/looks' ? ' site-header--static' : ''
@@ -82,15 +87,15 @@ export default function Header() {
             type="button"
             className="theme-toggle"
             onClick={() => setTheme(nextTheme)}
-            aria-label={`Switch to ${nextTheme === 'mono' ? 'White & Black theme' : 'Midnight Indigo & White theme'}`}
-            title={`Switch to ${nextTheme === 'mono' ? 'White & Black theme' : 'Midnight Indigo & White theme'}`}
+            aria-label={`Switch to ${nextTheme === 'mono' ? 'White & Black theme' : 'Cobalt & Gold theme'}`}
+            title={`Switch to ${nextTheme === 'mono' ? 'White & Black theme' : 'Cobalt & Gold theme'}`}
           >
             <span
               className={`theme-toggle__swatch theme-toggle__swatch--${theme === 'mono' ? 'warm' : 'mono'}`}
               aria-hidden="true"
             />
             <span className="theme-toggle__label">
-              {theme === 'mono' ? 'B&W' : 'Indigo'}
+              {theme === 'mono' ? 'B&W' : 'Cobalt'}
             </span>
           </button>
           <button id="open-bag" type="button" aria-label="Open styling bag" onClick={openBag}>
@@ -103,6 +108,16 @@ export default function Header() {
           </button>
         </div>
       </header>
+      <div className="site-marquee" aria-label="Klikclothing highlights">
+        <div className="site-marquee__track">
+          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((txt, idx) => (
+            <span key={idx} className="site-marquee__item">
+              {txt}
+              <span className="site-marquee__dot" aria-hidden="true" />
+            </span>
+          ))}
+        </div>
+      </div>
     </>
   );
 }

@@ -12,42 +12,46 @@
   --font-body--weight: 400;
   --font-heading--family: Helvetica, Arial, sans-serif;
   --font-heading--weight: 400;
-  --color-primary-button-background: #102542;
+  --color-primary-button-background: #0A2E57;
   --color-primary-button-text: #FFFFFF;
   --style-border-radius-buttons-primary: 0px;
-  --rw-c-stage: #F7F9FC;
+  --rw-c-stage: #F8FAFC;
   --rw-c-panel: #FFFFFF;
-  --rw-c-sand: #EEF2F7;
-  --rw-card: #E8EEF5;
-  --rw-c-text: #0F1A2B;
-  --rw-c-muted: #526176;
-  --rw-c-accent: #102542;
-  --rw-c-accent-hover: #1A3A66;
-  --rw-c-accent-soft: #EBF1F8;
+  --rw-c-sand: #EDF2F8;
+  --rw-card: #E6EDF6;
+  --rw-c-text: #0D192B;
+  --rw-c-muted: #526278;
+  --rw-c-accent: #0A3362;
+  --rw-c-accent-hover: #0F4785;
+  --rw-c-accent-soft: #EAF1FA;
   --rw-c-on-accent: #FFFFFF;
-  --rw-c-warm: #D65F38;
-  --rw-c-line: #DCE3ED;
-  --surface-top-bar: #091628;
-  --surface-top-bar-text: #CFD9E8;
-  --surface-header: #0E2038;
-  --surface-header-text: #FFFFFF;
-  --surface-header-muted: #C2D0E3;
-  --surface-header-line: rgb(255 255 255 / .14);
-  --surface-header-highlight: #F08056;
-  --surface-hero-dark: #0E213A;
-  --surface-hero-dark-2: #1A3860;
+  --rw-c-warm: #D4A438;
+  --rw-c-line: #DCE3EE;
+  --surface-marquee: #0A111D;
+  --surface-marquee-text: #E8C55E;
+  --surface-marquee-border: rgb(232 197 94 / .36);
+  --surface-header: #FFFFFF;
+  --surface-header-text: #0D192B;
+  --surface-header-muted: #44536A;
+  --surface-header-line: #E2E8F0;
+  --surface-header-highlight: #0A3362;
+  --surface-hero-dark: #06284F;
+  --surface-hero-dark-2: #0D182D;
+  --surface-hero-glow-1: rgb(20 92 168 / .52);
+  --surface-hero-glow-2: rgb(16 74 138 / .38);
   --surface-hero-text: #FFFFFF;
-  --surface-hero-muted: #D2DFEE;
-  --surface-footer: #0E2038;
+  --surface-hero-muted: #D2E0F0;
+  --surface-hero-gold: #E8C55E;
+  --surface-footer: #0A1526;
   --surface-footer-text: #FFFFFF;
   --surface-footer-muted: #B6C5DA;
-  --surface-tabs: #EEF2F7;
-  --surface-spot-center: #EAF0F7;
+  --surface-tabs: #EEF2F8;
+  --surface-spot-center: #E8EFF8;
   --surface-spot-outer: #FFFFFF;
   --surface-grad-a: #FFFFFF;
-  --surface-grad-b: #EEF3F9;
-  --surface-nav-glass: rgb(14 32 56 / .94);
-  --color-watermark: rgb(16 37 66 / .055);
+  --surface-grad-b: #EEF3FA;
+  --surface-nav-glass: rgb(255 255 255 / .95);
+  --color-watermark: rgb(10 51 98 / .055);
   --rw-ease: cubic-bezier(.16,1,.3,1);
   --rw-ease-silk: cubic-bezier(.65,0,.35,1);
   --rw-ease-spring: cubic-bezier(.34,1.56,.64,1);
@@ -69,18 +73,22 @@ html[data-theme="mono"] {
   --rw-c-on-accent: #FFFFFF;
   --rw-c-warm: #141414;
   --rw-c-line: #D4D4D4;
-  --surface-top-bar: #0A0A0A;
-  --surface-top-bar-text: #D4D4D4;
-  --surface-header: #161616;
-  --surface-header-text: #FFFFFF;
-  --surface-header-muted: #BDBDBD;
-  --surface-header-line: rgb(255 255 255 / .14);
-  --surface-header-highlight: #FFFFFF;
+  --surface-marquee: #111111;
+  --surface-marquee-text: #F2F2F2;
+  --surface-marquee-border: rgb(255 255 255 / .22);
+  --surface-header: #FFFFFF;
+  --surface-header-text: #141414;
+  --surface-header-muted: #55524E;
+  --surface-header-line: #E2E2E2;
+  --surface-header-highlight: #141414;
   --surface-hero-dark: #161616;
   --surface-hero-dark-2: #242424;
+  --surface-hero-glow-1: rgb(255 255 255 / .05);
+  --surface-hero-glow-2: rgb(255 255 255 / .03);
   --surface-hero-text: #FFFFFF;
-  --surface-hero-muted: #CCCCCC;
-  --surface-footer: #161616;
+  --surface-hero-muted: #D0D0D0;
+  --surface-hero-gold: #E5E5E5;
+  --surface-footer: #141414;
   --surface-footer-text: #FFFFFF;
   --surface-footer-muted: #B0B0B0;
   --surface-tabs: #F5F5F5;
@@ -88,7 +96,7 @@ html[data-theme="mono"] {
   --surface-spot-outer: #FFFFFF;
   --surface-grad-a: #FAFAFA;
   --surface-grad-b: #EFEFEF;
-  --surface-nav-glass: rgb(22 22 22 / .94);
+  --surface-nav-glass: rgb(255 255 255 / .95);
   --color-watermark: rgb(21 20 19 / .045);
 }
 
@@ -137,20 +145,7 @@ button:focus-visible, a:focus-visible {
   display: none !important;
 }
 
-/* Announcement Bar above Header */
-.site-announcement {
-  background: var(--surface-top-bar);
-  color: var(--surface-top-bar-text);
-  border-bottom: 1px solid var(--surface-header-line);
-  font-size: 10.5px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  text-align: center;
-  padding: 7px 16px;
-}
-
-/* Site Header */
+/* Site Header — Crisp White Navigation anchored above Dark Marquee */
 .site-header {
   height: 64px;
   padding: 0 36px;
@@ -160,7 +155,6 @@ button:focus-visible, a:focus-visible {
   border-bottom: 1px solid var(--surface-header-line);
   background: var(--surface-header);
   color: var(--surface-header-text);
-  box-shadow: 0 8px 26px -14px rgb(10 24 17 / .34);
   position: sticky;
   top: 0;
   z-index: 50;
@@ -172,7 +166,7 @@ button:focus-visible, a:focus-visible {
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom-color: var(--surface-header-line);
-  box-shadow: 0 12px 32px -18px rgb(10 24 17 / .42);
+  box-shadow: 0 10px 28px -18px rgb(10 21 38 / .22);
 }
 
 .site-header .brand {
@@ -189,7 +183,6 @@ button:focus-visible, a:focus-visible {
   max-width: 72px;
   object-fit: contain;
   flex: 0 0 auto;
-  filter: brightness(0) invert(1);
 }
 
 .site-header .brand-wordmark {
@@ -204,8 +197,9 @@ button:focus-visible, a:focus-visible {
 .site-header nav {
   display: flex;
   gap: 28px;
-  font-size: 13.5px;
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   font-family: Inter, Helvetica, Arial, sans-serif;
   color: var(--surface-header-muted);
 }
@@ -239,8 +233,7 @@ button:focus-visible, a:focus-visible {
 }
 
 .site-header nav a[aria-current="page"] {
-  color: var(--surface-header-text);
-  font-weight: 600;
+  color: var(--surface-header-highlight);
 }
 
 .header-actions {
@@ -255,10 +248,10 @@ button:focus-visible, a:focus-visible {
   gap: 7px;
   height: 32px;
   padding: 0 11px;
-  border: 1px solid var(--surface-header-line);
+  border: 1px solid var(--rw-c-line);
   border-radius: 999px;
-  background: rgb(255 255 255 / .08);
-  color: var(--surface-header-text);
+  background: var(--rw-c-stage);
+  color: var(--rw-c-text);
   font-size: 10px;
   font-weight: 600;
   letter-spacing: .08em;
@@ -269,8 +262,7 @@ button:focus-visible, a:focus-visible {
 }
 
 .theme-toggle:hover {
-  border-color: var(--surface-header-highlight);
-  background: rgb(255 255 255 / .14);
+  border-color: var(--rw-c-accent);
   transform: translateY(-1px);
 }
 
@@ -278,17 +270,64 @@ button:focus-visible, a:focus-visible {
   width: 13px;
   height: 13px;
   border-radius: 50%;
-  border: 1px solid rgb(255 255 255 / .45);
+  border: 1px solid var(--rw-c-line);
   flex: 0 0 auto;
   display: block;
 }
 
 .theme-toggle__swatch--warm {
-  background: linear-gradient(135deg, #0E2038 50%, #F08056 50%);
+  background: linear-gradient(135deg, #06284F 50%, #E8C55E 50%);
 }
 
 .theme-toggle__swatch--mono {
   background: linear-gradient(135deg, #FFFFFF 50%, #141414 50%);
+}
+
+/* Dark Gold-Accented Scrolling Marquee differentiating Header from Banner */
+.site-marquee {
+  overflow: hidden;
+  background: var(--surface-marquee);
+  color: var(--surface-marquee-text);
+  border-bottom: 1.5px solid var(--surface-marquee-border);
+  padding: 9px 0;
+  position: relative;
+  z-index: 40;
+}
+
+.site-marquee__track {
+  display: flex;
+  width: max-content;
+  animation: site-marquee-scroll 34s linear infinite;
+}
+
+.site-marquee:hover .site-marquee__track {
+  animation-play-state: paused;
+}
+
+.site-marquee__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 24px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.site-marquee__dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--surface-marquee-text);
+  opacity: 0.65;
+  flex-shrink: 0;
+}
+
+@keyframes site-marquee-scroll {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-50%, 0, 0); }
 }
 
 @keyframes pg-enter {
@@ -324,8 +363,8 @@ button:focus-visible, a:focus-visible {
   height: 18px;
   padding: 0 5px;
   border-radius: 999px;
-  background: var(--surface-header-highlight);
-  color: #141414;
+  background: var(--rw-c-accent);
+  color: #FFFFFF;
   display: inline-grid;
   place-items: center;
   font-weight: 700;
@@ -570,10 +609,13 @@ button:focus-visible, a:focus-visible {
 }
 
 @media (max-width: 749px) {
-  .site-announcement {
+  .site-marquee {
+    padding: 7px 0;
+  }
+  .site-marquee__item {
     font-size: 9px;
-    letter-spacing: 0.08em;
-    padding: 6px 10px;
+    padding: 0 14px;
+    gap: 12px;
   }
   .site-header {
     height: 60px;

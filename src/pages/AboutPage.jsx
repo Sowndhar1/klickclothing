@@ -29,11 +29,6 @@ const WORKFLOW_STEPS = [
   { step: '04', title: 'Dispatched',   desc: 'Size-tagged & shipped pan-India.' },
 ];
 
-const TICKER_ITEMS = [
-  'TIRUPPUR KNITWEAR', '240 GSM ACID-WASH', 'MEN · WOMEN · KIDS',
-  'CUSTOM TEE STUDIO', 'WHOLESALE & JOB WORK', 'DIRECT RETAIL SHOP',
-];
-
 export default function AboutPage() {
   const { site } = useSite();
   const { add, showToast, openBag } = useBag();
@@ -225,18 +220,6 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
-
-      {/* Ticker */}
-      <div className="ab-ticker" aria-hidden="true">
-        <div className="ab-ticker__track">
-          {[...TICKER_ITEMS, ...TICKER_ITEMS, ...TICKER_ITEMS].map((txt, i) => (
-            <span key={i} className="ab-ticker__item">
-              <span className="ab-ticker__dot" />
-              {txt}
-            </span>
-          ))}
-        </div>
-      </div>
 
       {/* 3. Kids Capsule Spotlight */}
       {kidsProducts.length > 0 && (
