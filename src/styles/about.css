@@ -428,6 +428,7 @@
 /* ── What We Offer — Pinned Wall Sticky-Note Scroll-Peel Deck ─ */
 .ab-wall-section {
   padding: 46px 24px 64px;
+  overflow-x: clip;
   background:
     radial-gradient(circle at 12% 18%, var(--surface-spot-center) 0%, transparent 45%),
     var(--rw-c-stage);
@@ -558,28 +559,27 @@
 /* Stack column on right */
 .ab-wall-stack {
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 30px;
+  display: block;
   padding-bottom: 16px;
 }
 
-.ab-note-slot {
-  position: relative;
-}
-
 .ab-note-anchor {
-  position: absolute;
-  top: -12px;
-  left: 0;
-  width: 1px;
-  height: 1px;
+  display: block;
+  width: 100%;
+  height: 0;
+  margin: 0;
+  padding: 0;
   pointer-events: none;
 }
 
 .ab-note {
   position: sticky;
   top: calc(78px + var(--note-idx, 0) * 10px);
+  margin-bottom: 44px;
+}
+
+.ab-note.is-last {
+  margin-bottom: 0;
 }
 
 .ab-note__surface {
@@ -590,12 +590,12 @@
   padding: 20px 22px 18px;
   transform-origin: top center;
   transform:
-    perspective(1200px)
-    translate3d(0, calc(var(--peel, 0) * -22px), 0)
-    rotateX(calc(var(--peel, 0) * 9deg))
-    rotateZ(calc(var(--peel, 0) * var(--tilt, 1) * 3deg))
-    scale(calc(1 - var(--peel, 0) * 0.045));
-  opacity: calc(1 - var(--peel, 0) * 0.25);
+    perspective(1100px)
+    translate3d(calc(var(--peel, 0) * var(--tilt, 1) * 38px), calc(var(--peel, 0) * -40px), 0)
+    rotateX(calc(var(--peel, 0) * 14deg))
+    rotateZ(calc(var(--peel, 0) * var(--tilt, 1) * 6.5deg))
+    scale(calc(1 - var(--peel, 0) * 0.08));
+  opacity: calc(1 - var(--peel, 0) * 0.55);
   box-shadow: 0 22px 44px -22px rgb(10 25 45 / 0.25);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
   will-change: transform, opacity;
@@ -770,13 +770,13 @@
   position: absolute;
   right: 0;
   bottom: 0;
-  width: calc(20px + var(--peel, 0) * 24px);
-  height: calc(20px + var(--peel, 0) * 24px);
+  width: calc(22px + var(--peel, 0) * 44px);
+  height: calc(22px + var(--peel, 0) * 44px);
   border-bottom-right-radius: 14px;
   background: linear-gradient(
     135deg,
     transparent 48%,
-    rgb(10 25 45 / 0.14) 50%,
+    rgb(10 25 45 / 0.18) 50%,
     var(--surface-tabs) 54%,
     var(--rw-c-panel) 100%
   );

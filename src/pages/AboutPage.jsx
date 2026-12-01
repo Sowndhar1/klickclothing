@@ -107,9 +107,8 @@ export default function AboutPage() {
         let peel = 0;
         if (nextEl) {
           const nextRect = nextEl.getBoundingClientRect();
-          const overlapRange = Math.max(180, rect.height * 0.72);
-          const distFromBottom = (rect.top + rect.height) - nextRect.top;
-          peel = Math.min(1, Math.max(0, distFromBottom / overlapRange));
+          const span = Math.max(200, rect.height);
+          peel = Math.min(1, Math.max(0, 1 - (nextRect.top - rect.top) / span));
         }
         el.style.setProperty('--peel', peel.toFixed(3));
       }
@@ -291,7 +290,7 @@ export default function AboutPage() {
             </div>
           </aside>
 
-          {/* Right Pinned Wall Notes Stack */}
+          {/* Right Pinned Wall Notes Stack (direct children so sticky stacks properly!) */}
           <div className="ab-wall-stack">
             {offers.map((item, idx) => {
               const cfg = offerConfigs[idx] || offerConfigs[0];
@@ -299,207 +298,205 @@ export default function AboutPage() {
               const isLast = idx === offers.length - 1;
               const unitEst = Math.round((cfg.defaultUnitPrice || 699) * (1 - activeTier.discountPct / 100));
 
-              return (
-                <div key={item.code} className="ab-note-slot">
-                  {/* Non-sticky anchor for exact smooth-scroll jumping */}
-                  <div
-                    className="ab-note-anchor"
-                    ref={(el) => { anchorRefs.current[idx] = el; }}
-                    aria-hidden="true"
-                  />
+              return [
+                <div
+                  key={`${item.code}-anchor`}
+                  className="ab-note-anchor"
+                  ref={(el) => { anchorRefs.current[idx] = el; }}
+                  aria-hidden="true"
+                />,
+                <article
+                  key={item.code}
+                  ref={(el) => { noteRefs.current[idx] = el; }}
+                  className={`ab-note ab-note--${cfg.tone}${isLast ? ' is-last' : ''}`}
+                  style={{
+                    '--note-idx': idx,
+                    '--tilt': tiltSign,
+                    zIndex: idx + 1,
+                  }}
+                >
+                  <div className="ab-note__surface">
+                    {/* Studio adhesive clip / pinned tape strip */}
+                    <span className="ab-note__tape" aria-hidden="true" />
 
-                  <article
-                    ref={(el) => { noteRefs.current[idx] = el; }}
-                    className={`ab-note ab-note--${cfg.tone}`}
-                    style={{
-                      '--note-idx': idx,
-                      '--tilt': tiltSign,
-                      zIndex: idx + 1,
-                    }}
-                  >
-                    <div className="ab-note__surface">
-                      {/* Studio adhesive clip / pinned tape strip */}
-                      <span className="ab-note__tape" aria-hidden="true" />
+                    {/* Top Tear-Off Perforation Header */}
+                    <div className="ab-note__tearbar">
+                      <span className="ab-note__serial">
+                        NOTE {item.code} · {item.tag}
+                      </span>
+                      <button
+                        type="button"
+                        className="ab-note__peel-btn"
+                        onClick={() => (isLast ? jumpToNote(0) : jumpToNote(idx + 1))}
+                      >
+                        {isLast ? '↑ Back to Note 01' : 'Peel Next Note ↓'}
+                      </button>
+                    </div>
 
-                      {/* Top Tear-Off Perforation Header */}
-                      <div className="ab-note__tearbar">
-                        <span className="ab-note__serial">
-                          NOTE {item.code} · {item.tag}
-                        </span>
-                        <button
-                          type="button"
-                          className="ab-note__peel-btn"
-                          onClick={() => (isLast ? jumpToNote(0) : jumpToNote(idx + 1))}
-                        >
-                          {isLast ? '↑ Back to Note 01' : 'Peel Next Note ↓'}
-                        </button>
-                      </div>
-
-                      {/* Core Note Title & CTA Row */}
-                      <div className="ab-note__head">
-                        <div className="ab-note__head-left">
-                          <div className="ab-note__thumb">
-                            <img src={cfg.thumb} alt="" aria-hidden="true" loading="lazy" />
-                          </div>
-                          <div>
-                            <h3 className="ab-note__title">{item.title}</h3>
-                            <p className="ab-note__desc">{item.desc}</p>
-                          </div>
+                    {/* Core Note Title & CTA Row */}
+                    <div className="ab-note__head">
+                      <div className="ab-note__head-left">
+                        <div className="ab-note__thumb">
+                          <img src={cfg.thumb} alt="" aria-hidden="true" loading="lazy" />
                         </div>
-                        <div className="ab-note__ctas">
-                          <Link className="ab-btn ab-btn--dark" to={cfg.primaryLink}>
-                            {cfg.primaryLabel} →
+                        <div>
+                          <h3 className="ab-note__title">{item.title}</h3>
+                          <p className="ab-note__desc">{item.desc}</p>
+                        </div>
+                      </div>
+                      <div className="ab-note__ctas">
+                        <Link className="ab-btn ab-btn--dark" to={cfg.primaryLink}>
+                          {cfg.primaryLabel} →
+                        </Link>
+                        {cfg.secondaryLink.startsWith('#') ? (
+                          <a
+                            className="ab-btn ab-btn--outline"
+                            href={cfg.secondaryLink}
+                            onClick={(e) => scrollToEnquiry(e, item.title)}
+                          >
+                            {cfg.secondaryLabel}
+                          </a>
+                        ) : (
+                          <Link className="ab-btn ab-btn--outline" to={cfg.secondaryLink}>
+                            {cfg.secondaryLabel}
                           </Link>
-                          {cfg.secondaryLink.startsWith('#') ? (
-                            <a
-                              className="ab-btn ab-btn--outline"
-                              href={cfg.secondaryLink}
-                              onClick={(e) => scrollToEnquiry(e, item.title)}
-                            >
-                              {cfg.secondaryLabel}
-                            </a>
-                          ) : (
-                            <Link className="ab-btn ab-btn--outline" to={cfg.secondaryLink}>
-                              {cfg.secondaryLabel}
-                            </Link>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Note Content by Mode */}
-                      {cfg.mode === 'catalog' && (
-                        <div className="ab-note__shelf">
-                          {cfg.products.map((prod) => {
-                            const curVar = selectedSizes[prod.id] ?? prod.variants?.[0]?.id;
-                            const added = addedIds[prod.id];
-                            return (
-                              <div key={prod.id} className="ab-prod-card">
-                                <div className="ab-prod-card__media">
-                                  <img src={prod.image} alt={prod.name} loading="lazy" />
-                                </div>
-                                <div className="ab-prod-card__info">
-                                  <h4>{prod.name}</h4>
-                                  <span className="ab-prod-card__price">{INR.format(prod.price)}</span>
-                                  <div className="ab-prod-card__row">
-                                    <select
-                                      aria-label={`Size for ${prod.name}`}
-                                      value={curVar || ''}
-                                      onChange={(e) => handleSize(prod.id, e.target.value, setSelectedSizes)}
-                                    >
-                                      {(prod.sizes || []).map((sz, si) => {
-                                        const v = prod.variants?.[si];
-                                        return v ? <option key={v.id} value={v.id}>{sz}</option> : null;
-                                      })}
-                                    </select>
-                                    <button
-                                      type="button"
-                                      className={`ab-prod-card__add${added ? ' is-added' : ''}`}
-                                      onClick={() => handleAdd(prod)}
-                                    >
-                                      {added ? `✓ (${added})` : '+ Bag'}
-                                    </button>
-                                  </div>
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      )}
-
-                      {cfg.mode === 'custom' && (
-                        <div className="ab-custom-panel">
-                          <div className="ab-custom-panel__img">
-                            <img src={IMG_ASSETS.customDesignAcidWashTee} alt="Custom print T-shirt preview" />
-                          </div>
-                          <div className="ab-custom-panel__copy">
-                            <span className="ab-eyebrow">INTERACTIVE CUSTOM STUDIO</span>
-                            <h4>Upload logo or artwork on 240 GSM &amp; Kids blanks</h4>
-                            <p>Drag, resize, rotate, and switch tee colours live — single pieces or bulk runs.</p>
-                            <div className="ab-custom-panel__btns">
-                              <Link className="ab-btn ab-btn--dark" to="/custom">Launch Custom Studio →</Link>
-                              {customProducts[0] && (
-                                <button type="button" className="ab-btn ab-btn--outline" onClick={() => handleAdd(customProducts[0])}>
-                                  Quick Add Blank ({INR.format(customProducts[0].price)})
-                                </button>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      )}
-
-                      {cfg.mode === 'quote' && (
-                        <div className="ab-quote-panel">
-                          <div className="ab-quote-panel__left">
-                            <span className="ab-eyebrow">1 · VOLUME TIER</span>
-                            <div className="ab-tier-row">
-                              {QTY_TIERS.map((tier) => (
-                                <button
-                                  key={tier.id}
-                                  type="button"
-                                  className={`ab-tier-btn${qtyTier === tier.id ? ' is-active' : ''}`}
-                                  onClick={() => setQtyTier(tier.id)}
-                                >
-                                  <strong>{tier.label}</strong>
-                                  <span>-{tier.discountPct}%</span>
-                                </button>
-                              ))}
-                            </div>
-                            <span className="ab-eyebrow" style={{ marginTop: 8 }}>2 · FABRIC WEIGHT</span>
-                            <div className="ab-gsm-row">
-                              {GSM_OPTIONS.map((g) => (
-                                <button
-                                  key={g}
-                                  type="button"
-                                  className={`ab-gsm-btn${gsmSpec === g ? ' is-active' : ''}`}
-                                  onClick={() => setGsmSpec(g)}
-                                >{g}</button>
-                              ))}
-                            </div>
-                            <label className="ab-notes-label">
-                              <span>Order Notes</span>
-                              <input
-                                type="text"
-                                value={enquiryNotes}
-                                onChange={(e) => setEnquiryNotes(e.target.value)}
-                                placeholder="e.g. 30 Kids acid tees + 40 Men 240 GSM chest print"
-                              />
-                            </label>
-                          </div>
-                          <div className="ab-quote-card">
-                            <span className="ab-eyebrow">FACTORY ESTIMATE</span>
-                            <div className="ab-quote-card__price">
-                              <strong>{INR.format(unitEst || discountedPrice)}</strong>
-                              <span>/ pc ({activeTier.note})</span>
-                            </div>
-                            <p><b>{activeTier.label}</b> · <b>{gsmSpec}</b></p>
-                            <a
-                              className="ab-btn ab-btn--dark"
-                              href={buildWaHref(item.title)}
-                              target="_blank"
-                              rel="noreferrer"
-                              style={{ width: '100%', justifyContent: 'center' }}
-                            >
-                              Send via WhatsApp →
-                            </a>
-                            <div className="ab-quote-card__links">
-                              <a href={`tel:${primaryPhone.replace(/\s+/g, '')}`}>Call {primaryPhone}</a>
-                              <a href={`mailto:hello@klikclothing.in?subject=${encodeURIComponent(item.title)}`}>Email</a>
-                            </div>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Footer tag row inside pinned card */}
-                      <div className="ab-note__foot">
-                        <ul className="ab-note__pts">
-                          {cfg.highlights.map((pt) => <li key={pt}>{pt}</li>)}
-                        </ul>
-                        <span className="ab-note__fold" aria-hidden="true" />
+                        )}
                       </div>
                     </div>
-                  </article>
-                </div>
-              );
+
+                    {/* Note Content by Mode */}
+                    {cfg.mode === 'catalog' && (
+                      <div className="ab-note__shelf">
+                        {cfg.products.map((prod) => {
+                          const curVar = selectedSizes[prod.id] ?? prod.variants?.[0]?.id;
+                          const added = addedIds[prod.id];
+                          return (
+                            <div key={prod.id} className="ab-prod-card">
+                              <div className="ab-prod-card__media">
+                                <img src={prod.image} alt={prod.name} loading="lazy" />
+                              </div>
+                              <div className="ab-prod-card__info">
+                                <h4>{prod.name}</h4>
+                                <span className="ab-prod-card__price">{INR.format(prod.price)}</span>
+                                <div className="ab-prod-card__row">
+                                  <select
+                                    aria-label={`Size for ${prod.name}`}
+                                    value={curVar || ''}
+                                    onChange={(e) => handleSize(prod.id, e.target.value, setSelectedSizes)}
+                                  >
+                                    {(prod.sizes || []).map((sz, si) => {
+                                      const v = prod.variants?.[si];
+                                      return v ? <option key={v.id} value={v.id}>{sz}</option> : null;
+                                    })}
+                                  </select>
+                                  <button
+                                    type="button"
+                                    className={`ab-prod-card__add${added ? ' is-added' : ''}`}
+                                    onClick={() => handleAdd(prod)}
+                                  >
+                                    {added ? `✓ (${added})` : '+ Bag'}
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {cfg.mode === 'custom' && (
+                      <div className="ab-custom-panel">
+                        <div className="ab-custom-panel__img">
+                          <img src={IMG_ASSETS.customDesignAcidWashTee} alt="Custom print T-shirt preview" />
+                        </div>
+                        <div className="ab-custom-panel__copy">
+                          <span className="ab-eyebrow">INTERACTIVE CUSTOM STUDIO</span>
+                          <h4>Upload logo or artwork on 240 GSM &amp; Kids blanks</h4>
+                          <p>Drag, resize, rotate, and switch tee colours live — single pieces or bulk runs.</p>
+                          <div className="ab-custom-panel__btns">
+                            <Link className="ab-btn ab-btn--dark" to="/custom">Launch Custom Studio →</Link>
+                            {customProducts[0] && (
+                              <button type="button" className="ab-btn ab-btn--outline" onClick={() => handleAdd(customProducts[0])}>
+                                Quick Add Blank ({INR.format(customProducts[0].price)})
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {cfg.mode === 'quote' && (
+                      <div className="ab-quote-panel">
+                        <div className="ab-quote-panel__left">
+                          <span className="ab-eyebrow">1 · VOLUME TIER</span>
+                          <div className="ab-tier-row">
+                            {QTY_TIERS.map((tier) => (
+                              <button
+                                key={tier.id}
+                                type="button"
+                                className={`ab-tier-btn${qtyTier === tier.id ? ' is-active' : ''}`}
+                                onClick={() => setQtyTier(tier.id)}
+                              >
+                                <strong>{tier.label}</strong>
+                                <span>-{tier.discountPct}%</span>
+                              </button>
+                            ))}
+                          </div>
+                          <span className="ab-eyebrow" style={{ marginTop: 8 }}>2 · FABRIC WEIGHT</span>
+                          <div className="ab-gsm-row">
+                            {GSM_OPTIONS.map((g) => (
+                              <button
+                                key={g}
+                                type="button"
+                                className={`ab-gsm-btn${gsmSpec === g ? ' is-active' : ''}`}
+                                onClick={() => setGsmSpec(g)}
+                              >{g}</button>
+                            ))}
+                          </div>
+                          <label className="ab-notes-label">
+                            <span>Order Notes</span>
+                            <input
+                              type="text"
+                              value={enquiryNotes}
+                              onChange={(e) => setEnquiryNotes(e.target.value)}
+                              placeholder="e.g. 30 Kids acid tees + 40 Men 240 GSM chest print"
+                            />
+                          </label>
+                        </div>
+                        <div className="ab-quote-card">
+                          <span className="ab-eyebrow">FACTORY ESTIMATE</span>
+                          <div className="ab-quote-card__price">
+                            <strong>{INR.format(unitEst || discountedPrice)}</strong>
+                            <span>/ pc ({activeTier.note})</span>
+                          </div>
+                          <p><b>{activeTier.label}</b> · <b>{gsmSpec}</b></p>
+                          <a
+                            className="ab-btn ab-btn--dark"
+                            href={buildWaHref(item.title)}
+                            target="_blank"
+                            rel="noreferrer"
+                            style={{ width: '100%', justifyContent: 'center' }}
+                          >
+                            Send via WhatsApp →
+                          </a>
+                          <div className="ab-quote-card__links">
+                            <a href={`tel:${primaryPhone.replace(/\s+/g, '')}`}>Call {primaryPhone}</a>
+                            <a href={`mailto:hello@klikclothing.in?subject=${encodeURIComponent(item.title)}`}>Email</a>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Footer tag row inside pinned card */}
+                    <div className="ab-note__foot">
+                      <ul className="ab-note__pts">
+                        {cfg.highlights.map((pt) => <li key={pt}>{pt}</li>)}
+                      </ul>
+                      <span className="ab-note__fold" aria-hidden="true" />
+                    </div>
+                  </div>
+                </article>,
+              ];
             })}
           </div>
         </div>
